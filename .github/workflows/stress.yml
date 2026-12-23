@@ -1,0 +1,23 @@
+name: stress
+on:
+  push:
+    branches: ['arena/**']
+permissions: { contents: read }
+jobs:
+  stress:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        n: [1, 2, 3, 4]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: { global-json-file: global.json }
+      - run: |
+          bad=0
+          for i in 1 2 3 4 5 6 7 8; do scripts/test.sh > o.txt || { bad=1; grep '^::error' o.txt || tail -40 o.txt; }; done
+          exit $bad

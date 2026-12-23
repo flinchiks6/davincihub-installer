@@ -90,15 +90,8 @@ You need the [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0) an
 
 ```bash
 dotnet run --project src/DavinciHub.App      # start; adb and fastboot are taken from PATH
-dotnet test DavinciHub.slnx                  # tests
+scripts/test.sh                              # tests, including the real fastboot against an emulated bootloader
 scripts/package.sh linux-x64                 # a package in dist/; for Windows: win-x64
-```
-
-To include the tests that run the real `fastboot` against an emulated bootloader:
-
-```bash
-scripts/platform-tools.sh linux
-DAVINCIHUB_TEST_TOOLS=$PWD/platform-tools/linux dotnet test DavinciHub.slnx
 ```
 
 | Directory | Contents |
