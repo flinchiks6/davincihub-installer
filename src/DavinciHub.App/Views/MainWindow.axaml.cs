@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
@@ -27,12 +28,36 @@ public sealed partial class MainWindow : Window
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DragLeaveEvent, (_, _) => SetDropTarget(false));
         AddHandler(DragDrop.DropEvent, OnDrop);
-        Opened += async (_, _) => await model.StartAsync();
+        Opened += async (_, _) =>
+        {
+            FitToScreen();
+            await model.StartAsync();
+        };
         Closing += OnClosing;
         Closed += (_, _) => model.Dispose();
     }
 
     public MainViewModel? ViewModel => DataContext as MainViewModel;
+
+    /// <summary>The default window is taller than a small laptop screen, which would hide the buttons at the bottom.</summary>
+    private void FitToScreen()
+    {
+        if (Screens.ScreenFromWindow(this) is not { } screen) return;
+        var area = screen.WorkingArea;
+        var borderWidth = Math.Max(0, (FrameSize?.Width ?? ClientSize.Width) - ClientSize.Width);
+        var borderHeight = Math.Max(0, (FrameSize?.Height ?? ClientSize.Height) - ClientSize.Height);
+        var width = Math.Min(ClientSize.Width, area.Width / screen.Scaling - borderWidth);
+        var height = Math.Min(ClientSize.Height, area.Height / screen.Scaling - borderHeight);
+        if (width >= ClientSize.Width && height >= ClientSize.Height) return;
+
+        MinWidth = Math.Min(MinWidth, width);
+        MinHeight = Math.Min(MinHeight, height);
+        Width = width;
+        Height = height;
+        Position = new PixelPoint(
+            area.X + (int)((area.Width - (width + borderWidth) * screen.Scaling) / 2),
+            area.Y + (int)((area.Height - (height + borderHeight) * screen.Scaling) / 2));
+    }
 
     private void SetDropTarget(bool value)
     {

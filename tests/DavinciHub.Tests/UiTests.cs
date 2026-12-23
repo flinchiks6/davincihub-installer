@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using DavinciHub.App.Services;
 using DavinciHub.App.ViewModels;
 using DavinciHub.App.Views;
@@ -200,6 +201,35 @@ public sealed class UiTests : IDisposable
         await installation;
         Assert.True(Model.IsSuccess, Model.ResultText);
         await SnapAsync("15-russian-complete");
+    }
+
+    [AvaloniaFact]
+    public async Task Every_page_fits_a_small_laptop_screen()
+    {
+        _window.Width = _window.MinWidth;
+        _window.Height = _window.MinHeight;
+        _window.Show();
+        await SnapAsync("16-small-home");
+        Model.UseZip(_box.Zip());
+        await UntilAsync(() => Model.CanStart);
+        await SnapAsync("17-small-verify");
+        AssertFits();
+        Model.OpenInstallCommand.Execute(null);
+        await SnapAsync("18-small-install");
+        AssertFits();
+        Model.RequestInstallCommand.Execute(null);
+        await SnapAsync("19-small-confirm");
+        AssertFits();
+    }
+
+    /// <summary>The main buttons are entirely inside the window and the log keeps a usable height.</summary>
+    private void AssertFits()
+    {
+        var buttons = _window.GetVisualDescendants().OfType<Button>()
+            .Where(b => b.IsEffectivelyVisible && (b.Classes.Contains("primary") || b.Classes.Contains("danger"))).ToArray();
+        Assert.NotEmpty(buttons);
+        Assert.All(buttons, b => Assert.True(b.TranslatePoint(new Point(0, b.Bounds.Height), _window)!.Value.Y <= _window.ClientSize.Height));
+        Assert.All(_window.GetVisualDescendants().OfType<LogPanel>().Where(l => l.IsEffectivelyVisible), l => Assert.True(l.Bounds.Height >= 110, $"Log height: {l.Bounds.Height}"));
     }
 
     [AvaloniaFact]

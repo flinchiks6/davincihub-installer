@@ -47,6 +47,8 @@ To check a downloaded file: `sha256sum -c FILE.sha256` on Linux, `Get-FileHash F
 5. Open the installation plan, confirm the data loss and keep the cable connected until writing ends.
 6. Reboot the phone with the button on the last screen. The first boot takes longer than usual.
 
+![Installation](docs/install-en.png)
+
 ## What is checked
 
 **Archive:** ZIP structure, path safety, presence of `uboot.img`, `esp.img`, `rootfs.img` and `SHA256SUMS`, CRC and SHA-256 of every file, image formats and the `xiaomi,davinci` marker inside them, free space, match with the official release. Any error blocks the installation. A file that is not among the official releases gives a warning.

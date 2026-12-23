@@ -3,7 +3,7 @@
         x:Class="DavinciHub.App.Views.MainWindow"
         Title="DavinciHUB Installer"
         Icon="/Assets/logo.png"
-        Width="1180" Height="800" MinWidth="960" MinHeight="640"
+        Width="1180" Height="800" MinWidth="960" MinHeight="540"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BackgroundBrush}"
         DragDrop.AllowDrop="True" />

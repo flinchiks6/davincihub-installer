@@ -63,7 +63,7 @@ jobs:
           export DAVINCIHUB_DATA_DIR=$PWD/shotdata DAVINCIHUB_GITHUB_TOKEN=$GITHUB_TOKEN
           if [[ $RUNNER_OS == Linux ]]; then
             sudo apt-get install -qq -y imagemagick >/dev/null 2>&1 || true
-            export DISPLAY=:9; Xvfb :9 -screen 0 1280x900x24 >/dev/null 2>&1 & sleep 2
+            export DISPLAY=:9; Xvfb :9 -screen 0 1024x700x24 >/dev/null 2>&1 & sleep 2
           fi
           export DISPLAY=:9; out/smoke/*/DavinciHUB-Installer* > app.txt 2>&1 & sleep 12
           if [[ $RUNNER_OS == Linux ]]; then import -window root s2/real-linux.png; else python -c "from PIL import ImageGrab as g; g.grab().save('s2/real-windows.png')"; fi
