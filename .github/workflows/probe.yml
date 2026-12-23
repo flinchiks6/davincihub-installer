@@ -1,0 +1,25 @@
+name: probe
+on:
+  push:
+    branches: ['arena/**']
+permissions:
+  contents: read
+  checks: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          exec > >(tee out.txt) 2>&1
+          set +e
+          echo "### zip"; python3 .github/scripts/rz.py https://github.com/flinchiks6/Ubuntu-Davinci/releases/download/ubuntu-gnome-0.1.0/Ubuntu-Davinci-GNOME-ubuntu-gnome-0.1.0.zip
+          echo "### anon arch"; curl -s -i https://api.github.com/repos/flinchiks6/Arch-Davinci/releases | head -30
+          echo "### anon ubuntu"; curl -s https://api.github.com/repos/flinchiks6/Ubuntu-Davinci/releases | head -c 300
+          echo "### tools"; dotnet --list-sdks; df -h /; which adb fastboot xvfb-run wine
+          curl -sL https://dl.google.com/android/repository/platform-tools-latest-linux.zip -o pt.zip; ls -l pt.zip; unzip -l pt.zip; unzip -q pt.zip; platform-tools/fastboot --version; platform-tools/fastboot help 2>&1 | head -120
+          for p in avalonia avalonia.headless avalonia.headless.xunit communitytoolkit.mvvm xunit xunit.v3 microsoft.net.test.sdk; do echo "$p $(curl -s https://api.nuget.org/v3-flatcontainer/$p/index.json | jq -r '[.versions[]|select(contains("-")|not)]|.[-4:]|join(" ")')"; done
+      - if: always()
+        run: python3 .github/scripts/report.py probe-report out.txt
