@@ -33,6 +33,9 @@ public sealed class FakePhone : IDisposable
     public Dictionary<string, MemoryStream> Partitions { get; } = [];
     public string? FailOn { get; set; }
 
+    /// <summary>A real root filesystem does not fit into memory.</summary>
+    public bool DiscardUserdata { get; init; }
+
     private async Task AcceptAsync()
     {
         try
@@ -93,6 +96,7 @@ public sealed class FakePhone : IDisposable
 
     private void Store(string partition)
     {
+        if (DiscardUserdata && partition == "userdata") return;
         if (!Partitions.TryGetValue(partition, out var target)) Partitions[partition] = target = new MemoryStream();
         var data = _downloaded.AsSpan();
         if (BinaryPrimitives.ReadUInt32LittleEndian(data) != 0xED26FF3A)

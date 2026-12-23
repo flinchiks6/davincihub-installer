@@ -373,11 +373,13 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
             var report = await _services.Verifier.VerifyAsync(path, distro.Profile, distro.Lookup?.Known ?? [], _services.Log,
                 result => Dispatcher.UIThread.Post(() =>
                 {
-                    if (_verification == cancellation) CheckItemViewModel.Apply(ArchiveChecks, result);
+                    if (!cancellation.IsCancellationRequested) CheckItemViewModel.Apply(ArchiveChecks, result);
                 }),
                 new ThrottledProgress(f => VerifyFraction = f), cancellation.Token);
             // Another archive or distribution may have been chosen in the meantime.
             if (_verification != cancellation || cancellation.IsCancellationRequested) return;
+            // The report is complete, whatever order the posted updates arrive in.
+            foreach (var check in report.Checks) CheckItemViewModel.Apply(ArchiveChecks, check);
             ArchiveReport = report;
         }
         catch (OperationCanceledException)
@@ -417,6 +419,7 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
                 var report = await _services.Inspector.InspectAsync(distro.Profile, archive.Images, _services.Log,
                     result => Dispatcher.UIThread.Post(() => CheckItemViewModel.Apply(DeviceChecks, result)), _closing.Token);
                 if (ArchiveReport != archive) return;
+                foreach (var check in report.Checks) CheckItemViewModel.Apply(DeviceChecks, check);
                 DeviceReport = report;
                 PreparePlan(distro, archive);
             }

@@ -25,14 +25,15 @@
     <Setter Property="LineHeight" Value="17" />
   </Style>
   <Style Selector="TextBlock.mono"><Setter Property="FontFamily" Value="{DynamicResource MonoFont}" /></Style>
+  <Style Selector="c|Icon.muted"><Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" /></Style>
+  <Style Selector="c|Icon.secondary"><Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" /></Style>
+  <!-- Status colours come last, so they win over the neutral ones. -->
   <Style Selector="TextBlock.success"><Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" /></Style>
   <Style Selector="c|Icon.success"><Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" /></Style>
   <Style Selector="TextBlock.warning"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}" /></Style>
   <Style Selector="c|Icon.warning"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}" /></Style>
   <Style Selector="TextBlock.error"><Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" /></Style>
   <Style Selector="c|Icon.error"><Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" /></Style>
-  <Style Selector="c|Icon.muted"><Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" /></Style>
-  <Style Selector="c|Icon.secondary"><Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" /></Style>
 
   <Style Selector="c|Icon.spin">
     <Style.Animations>

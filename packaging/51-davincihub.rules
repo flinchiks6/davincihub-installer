@@ -1,0 +1,7 @@
+# Access to a phone in Fastboot or ADB mode for the user at the keyboard, without root.
+# Install: sudo cp 51-davincihub.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+# Fastboot mode of Xiaomi phones (Google bootloader interface)
+SUBSYSTEM=="usb", ATTR{idVendor}=="18d1", ATTR{idProduct}=="d00d", MODE="0660", TAG+="uaccess"
+# Android with USB debugging (Xiaomi, Google)
+SUBSYSTEM=="usb", ATTR{idVendor}=="2717", MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTR{idVendor}=="18d1", ATTR{idProduct}=="4ee7", MODE="0660", TAG+="uaccess"

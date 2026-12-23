@@ -2,6 +2,7 @@ using DavinciHub.Core.Archives;
 using DavinciHub.Core.Devices;
 using DavinciHub.Core.Install;
 using DavinciHub.Core.Processes;
+using Xunit.Abstractions;
 
 namespace DavinciHub.Tests;
 
@@ -17,18 +18,23 @@ public sealed class RealToolsFactAttribute : FactAttribute
 }
 
 /// <summary>The official fastboot, started exactly as in production, against an emulated bootloader.</summary>
-public sealed class RealFastbootTests : IAsyncLifetime
+public sealed class RealFastbootTests(ITestOutputHelper output) : IAsyncLifetime
 {
     private readonly Sandbox _box = new();
-    private readonly FakePhone _phone = new();
+    private readonly FakePhone _phone = new() { DiscardUserdata = RealFirmware is not null };
     private readonly ProcessRunner _runner = new();
     private readonly string _fastboot = Path.Combine(RealToolsFactAttribute.Directory ?? "", PlatformAdapter.Current.ExecutableName("fastboot"));
 
     public async Task InitializeAsync()
     {
         if (RealToolsFactAttribute.Directory is null) return;
-        var result = await _runner.RunAsync(_fastboot, ["connect", _phone.Serial], new ProcessOptions { Timeout = TimeSpan.FromSeconds(20) });
-        Assert.True(result.Succeeded, result.Text);
+        // fastboot waits only 0.5 s for the greeting, which the emulator may miss while it is being compiled.
+        for (var attempt = 1; ; attempt++)
+        {
+            var result = await _runner.RunAsync(_fastboot, ["connect", _phone.Serial], new ProcessOptions { Timeout = TimeSpan.FromSeconds(20) });
+            if (result.Succeeded) return;
+            Assert.True(attempt < 5, result.Text);
+        }
     }
 
     public async Task DisposeAsync()
@@ -37,6 +43,9 @@ public sealed class RealFastbootTests : IAsyncLifetime
         _phone.Dispose();
         _box.Dispose();
     }
+
+    /// <summary>Path to an official archive. Optional: the file is larger than 1 GB.</summary>
+    private static string? RealFirmware => Environment.GetEnvironmentVariable("DAVINCIHUB_TEST_FIRMWARE") is { Length: > 0 } path ? path : null;
 
     private async Task<(InstallResult Result, Firmware Firmware)> InstallAsync()
     {
@@ -76,7 +85,24 @@ public sealed class RealFastbootTests : IAsyncLifetime
         Assert.True(_phone.Writes.Count(w => w == "flash:userdata") > 1);
         Assert.Equal(firmware.Files["uboot.img"], _phone.Partitions["boot"].ToArray());
         Assert.Equal(firmware.Files["esp.img"], _phone.Partitions["cache"].ToArray());
-        Assert.Equal(firmware.Rootfs, _phone.Partitions["userdata"].ToArray());
+        if (RealFirmware is null) Assert.Equal(firmware.Rootfs, _phone.Partitions["userdata"].ToArray());
+    }
+
+    [RealToolsFact]
+    public async Task Official_archive_is_installed_when_it_is_provided()
+    {
+        if (RealFirmware is null) return;
+        _phone.Variables["max-download-size"] = "0x30000000";
+        var report = await _box.VerifyAsync(RealFirmware);
+        Assert.True(report.IsValid, string.Join('\n', report.Checks));
+        var plan = InstallPlan.Create(Sandbox.Ubuntu, report);
+        var result = await _box.Engine(_runner, RealToolsFactAttribute.Directory).RunAsync(plan, new InstallConfirmation(_phone.Serial, plan.Fingerprint), _box.Log, new Observer(), CancellationToken.None);
+
+        output.WriteLine(_box.Log.ToText());
+        Assert.Equal(InstallOutcome.Succeeded, result.Outcome);
+        Assert.Equal(["erase:dtbo", "flash:boot", "flash:cache", "flash:userdata"], _phone.Writes.Distinct());
+        foreach (var (partition, image) in new[] { ("boot", "uboot.img"), ("cache", "esp.img") })
+            Assert.Equal(report.Images.Single(i => i.Name == image).Sha256, Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(_phone.Partitions[partition].ToArray())));
     }
 
     [RealToolsFact]

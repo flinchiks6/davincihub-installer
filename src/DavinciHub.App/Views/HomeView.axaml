@@ -54,7 +54,7 @@
                 </Grid>
                 <TextBlock Grid.Row="1" Classes="secondary" Text="{Binding Description}" TextWrapping="Wrap" />
                 <StackPanel Grid.Row="3" Spacing="8" Margin="0,6,0,0">
-                  <Border Height="1" Background="{DynamicResource LineBrush}" />
+                  <Border Height="1" Background="{DynamicResource LineStrongBrush}" Opacity="0.7" />
                   <Panel>
                     <StackPanel Orientation="Horizontal" Spacing="14" IsVisible="{Binding HasRelease}">
                       <TextBlock Classes="small" Text="{Binding Version}" />

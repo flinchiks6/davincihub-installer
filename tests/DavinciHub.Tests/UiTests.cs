@@ -61,6 +61,7 @@ public sealed class UiTests : IDisposable
         await UntilAsync(() => Model.IsDeviceReady && !Model.IsCheckingDevice);
         Assert.Equal(Page.Verify, Model.CurrentPage.Page);
         Assert.True(Model.IsArchiveValid);
+        AssertChecksShown();
         await SnapAsync("3-verify");
 
         Model.OpenInstallCommand.Execute(null);
@@ -126,6 +127,7 @@ public sealed class UiTests : IDisposable
         Assert.False(Model.OpenInstallCommand.CanExecute(null));
         Assert.False(Model.Navigation[3].IsEnabled);
         Assert.Null(Model.DeviceReport);
+        AssertChecksShown();
         await SnapAsync("8-damaged");
     }
 
@@ -200,6 +202,14 @@ public sealed class UiTests : IDisposable
         Assert.Contains("SUCCESS", _dialogs.Copied);
         Assert.Contains("SHA-256 rootfs.img", ReadShared(_services.Log.FilePath!));
         await SnapAsync("12-details");
+    }
+
+    /// <summary>The page must show exactly what the reports contain, with nothing left in progress.</summary>
+    private void AssertChecksShown()
+    {
+        Assert.Equal(Model.ArchiveReport!.Checks, Model.ArchiveChecks.Select(c => c.Result));
+        Assert.Equal(Model.DeviceReport?.Checks ?? [], Model.DeviceChecks.Select(c => c.Result));
+        Assert.DoesNotContain(Model.ArchiveChecks, c => c.IsRunning);
     }
 
     private static string ReadShared(string path)

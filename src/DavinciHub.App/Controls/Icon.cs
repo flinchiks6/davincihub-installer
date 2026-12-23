@@ -43,7 +43,8 @@ public sealed class Icon : Control
         _geometry ??= StreamGeometry.Parse(path);
 
         var scale = Size / Grid;
-        using (context.PushTransform(Matrix.CreateScale(scale, scale)))
+        var offset = Matrix.CreateTranslation((Bounds.Width - Size) / 2, (Bounds.Height - Size) / 2);
+        using (context.PushTransform(Matrix.CreateScale(scale, scale) * offset))
         {
             if (Data is not null) context.DrawGeometry(brush, null, _geometry);
             else context.DrawGeometry(null, new Pen(brush, 1.75, null, PenLineCap.Round, PenLineJoin.Round), _geometry);
