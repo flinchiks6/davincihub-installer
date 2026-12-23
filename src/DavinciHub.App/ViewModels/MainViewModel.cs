@@ -373,12 +373,12 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
             var report = await _services.Verifier.VerifyAsync(path, distro.Profile, distro.Lookup?.Known ?? [], _services.Log,
                 result => Dispatcher.UIThread.Post(() =>
                 {
-                    if (!cancellation.IsCancellationRequested) CheckItemViewModel.Apply(ArchiveChecks, result);
+                    // An update that arrives after the report is outdated and must not replace the final state.
+                    if (_verification == cancellation) CheckItemViewModel.Apply(ArchiveChecks, result);
                 }),
                 new ThrottledProgress(f => VerifyFraction = f), cancellation.Token);
             // Another archive or distribution may have been chosen in the meantime.
             if (_verification != cancellation || cancellation.IsCancellationRequested) return;
-            // The report is complete, whatever order the posted updates arrive in.
             CheckItemViewModel.Show(ArchiveChecks, report.Checks);
             ArchiveReport = report;
         }
@@ -417,8 +417,13 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
             try
             {
                 DeviceChecks.Clear();
+                var finished = false;
                 var report = await _services.Inspector.InspectAsync(distro.Profile, archive.Images, _services.Log,
-                    result => Dispatcher.UIThread.Post(() => CheckItemViewModel.Apply(DeviceChecks, result)), _closing.Token);
+                    result => Dispatcher.UIThread.Post(() =>
+                    {
+                        if (!finished) CheckItemViewModel.Apply(DeviceChecks, result);
+                    }), _closing.Token);
+                finished = true;
                 outdated = ArchiveReport != archive;
                 if (outdated) return;
                 CheckItemViewModel.Show(DeviceChecks, report.Checks);

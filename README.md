@@ -90,15 +90,8 @@ DavinciHUB-Installer --verify FILE.zip --distro ubuntu-davinci-gnome
 
 ```bash
 dotnet run --project src/DavinciHub.App      # запуск; adb и fastboot берутся из PATH
-dotnet test DavinciHub.slnx                  # тесты
+scripts/test.sh                              # тесты, включая настоящий fastboot с эмулятором загрузчика
 scripts/package.sh linux-x64                 # готовый пакет в dist/, для Windows: win-x64
-```
-
-Тесты с настоящим `fastboot` и эмулятором загрузчика включаются так:
-
-```bash
-scripts/platform-tools.sh linux
-DAVINCIHUB_TEST_TOOLS=$PWD/platform-tools/linux dotnet test DavinciHub.slnx
 ```
 
 | Каталог | Содержимое |

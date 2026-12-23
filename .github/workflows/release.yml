@@ -25,8 +25,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - { os: ubuntu-latest, rid: linux-x64, tools: linux }
-          - { os: windows-latest, rid: win-x64, tools: win }
+          - { os: ubuntu-latest, rid: linux-x64 }
+          - { os: windows-latest, rid: win-x64 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     outputs:
@@ -43,10 +43,7 @@ jobs:
         run: scripts/release-notes.sh "$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)"
 
       - name: Test
-        run: |
-          scripts/platform-tools.sh ${{ matrix.tools }}
-          export DAVINCIHUB_TEST_TOOLS="${{ github.workspace }}/platform-tools/${{ matrix.tools }}"
-          dotnet test DavinciHub.slnx -c Release -nologo --blame-hang-timeout 5m --logger 'console;verbosity=normal'
+        run: scripts/test.sh
 
       - name: Package
         id: package
