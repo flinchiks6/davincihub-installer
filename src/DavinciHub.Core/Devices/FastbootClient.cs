@@ -73,8 +73,9 @@ public sealed partial class FastbootClient(IProcessRunner runner, PlatformTools 
         return new FastbootCommandResult(true, "");
     }
 
+    /// <summary>The line with FAILED carries the bootloader's reason; "fastboot: error: Command failed" only follows it.</summary>
     private static string LastFailure(ProcessResult result) =>
-        result.Lines.LastOrDefault(FastbootOutput.IsFailure) ?? result.Lines.LastOrDefault(l => !FastbootOutput.IsHarmlessFailure(l)) ?? "";
+        result.Lines.LastOrDefault(l => FastbootOutput.IsFailure(l) && l.Contains("FAILED", StringComparison.Ordinal)) ?? result.Lines.LastOrDefault(FastbootOutput.IsFailure) ?? result.Lines.LastOrDefault(l => !FastbootOutput.IsHarmlessFailure(l)) ?? "";
 
     private Task<ProcessResult> RunAsync(IReadOnlyList<string> arguments, ProcessOptions options, CancellationToken ct) =>
         runner.RunAsync(tools.Require("fastboot"), arguments, options, ct);

@@ -24,7 +24,7 @@ jobs:
           set -o pipefail
           {
           [[ $RUNNER_OS == Windows ]] && n=win || n=linux
-          curl -sSfLo pt.zip https://dl.google.com/android/repository/platform-tools_r37.0.3-$n.zip && unzip -q pt.zip
+          curl -sSfLo pt.zip https://dl.google.com/android/repository/platform-tools_r37.0.3-$n.zip && if [[ $n == win ]]; then 7z x -y pt.zip >/dev/null; else unzip -q pt.zip; fi
           export DAVINCIHUB_TEST_TOOLS=$PWD/platform-tools DAVINCIHUB_SCREENSHOTS=$PWD/shots
           [[ $RUNNER_OS == Windows ]] && export DAVINCIHUB_TEST_TOOLS=$(cygpath -w $PWD/platform-tools)
           dotnet build -c Release -nologo -v q -clp:NoSummary 2>&1 | sort -u && dotnet test -c Release --no-build -nologo --blame-hang-timeout 4m --logger 'console;verbosity=normal'
