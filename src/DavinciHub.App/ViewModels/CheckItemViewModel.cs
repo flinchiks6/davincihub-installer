@@ -34,4 +34,12 @@ public sealed partial class CheckItemViewModel(CheckResult result) : ObservableO
         if (existing is null) items.Add(new CheckItemViewModel(result));
         else existing.Result = result;
     }
+
+    /// <summary>Shows a finished report. Problems go first, so that an error is never hidden below the visible part of the list.</summary>
+    public static void Show(ObservableCollection<CheckItemViewModel> items, IEnumerable<CheckResult> checks)
+    {
+        items.Clear();
+        foreach (var check in checks.OrderBy(c => c.Status switch { CheckStatus.Failed => 0, CheckStatus.Warning => 1, _ => 2 }))
+            items.Add(new CheckItemViewModel(check));
+    }
 }

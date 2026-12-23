@@ -128,6 +128,8 @@ public sealed class UiTests : IDisposable
         Assert.False(Model.Navigation[3].IsEnabled);
         Assert.Null(Model.DeviceReport);
         AssertChecksShown();
+        Assert.Equal("SHA-256 rootfs.img", Model.ArchiveChecks[0].Title);
+        Assert.True(Model.ArchiveChecks[0].IsFailed);
         await SnapAsync("8-damaged");
     }
 
@@ -179,10 +181,25 @@ public sealed class UiTests : IDisposable
         Model.ToggleLanguageCommand.Execute(null);
         Assert.Equal(AppLanguage.Russian, Loc.Language);
         Assert.Equal("Проверка", Model.Navigation[2].Title);
-        Assert.True(Model.CanStart);
+        await UntilAsync(() => Model.CanStart && !Model.IsCheckingDevice && Model.Distros.All(d => !d.IsLoading));
+        AssertChecksShown();
+        Assert.Contains(Model.ArchiveChecks, c => c.Title == "Структура ZIP");
+        Assert.Contains(Model.DeviceChecks, c => c.Title == "Загрузчик разблокирован");
         await SnapAsync("10-russian-verify");
         Model.GoHomeCommand.Execute(null);
         await SnapAsync("11-russian-home");
+
+        Model.OpenInstallCommand.Execute(null);
+        Model.RequestInstallCommand.Execute(null);
+        await SnapAsync("13-russian-confirm");
+        _phone.Delay = TimeSpan.FromMilliseconds(250);
+        Model.IsRiskAccepted = true;
+        var installation = Model.ConfirmInstallCommand.ExecuteAsync(null);
+        await UntilAsync(() => Model.InstallFraction > 0.6);
+        await SnapAsync("14-russian-install");
+        await installation;
+        Assert.True(Model.IsSuccess, Model.ResultText);
+        await SnapAsync("15-russian-complete");
     }
 
     [AvaloniaFact]
@@ -207,8 +224,8 @@ public sealed class UiTests : IDisposable
     /// <summary>The page must show exactly what the reports contain, with nothing left in progress.</summary>
     private void AssertChecksShown()
     {
-        Assert.Equal(Model.ArchiveReport!.Checks, Model.ArchiveChecks.Select(c => c.Result));
-        Assert.Equal(Model.DeviceReport?.Checks ?? [], Model.DeviceChecks.Select(c => c.Result));
+        Assert.Equal(Model.ArchiveReport!.Checks.OrderBy(c => c.Id), Model.ArchiveChecks.Select(c => c.Result).OrderBy(c => c.Id));
+        Assert.Equal((Model.DeviceReport?.Checks ?? []).OrderBy(c => c.Id), Model.DeviceChecks.Select(c => c.Result).OrderBy(c => c.Id));
         Assert.DoesNotContain(Model.ArchiveChecks, c => c.IsRunning);
     }
 

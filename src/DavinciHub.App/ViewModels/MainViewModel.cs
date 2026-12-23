@@ -379,7 +379,7 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
             // Another archive or distribution may have been chosen in the meantime.
             if (_verification != cancellation || cancellation.IsCancellationRequested) return;
             // The report is complete, whatever order the posted updates arrive in.
-            foreach (var check in report.Checks) CheckItemViewModel.Apply(ArchiveChecks, check);
+            CheckItemViewModel.Show(ArchiveChecks, report.Checks);
             ArchiveReport = report;
         }
         catch (OperationCanceledException)
@@ -409,6 +409,7 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
     private async Task CheckDeviceAsync()
     {
         if (IsCheckingDevice || IsInstalling || SelectedDistro is not { } distro || ArchiveReport is not { IsValid: true } archive) return;
+        var outdated = false;
         IsCheckingDevice = true;
         try
         {
@@ -418,8 +419,9 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
                 DeviceChecks.Clear();
                 var report = await _services.Inspector.InspectAsync(distro.Profile, archive.Images, _services.Log,
                     result => Dispatcher.UIThread.Post(() => CheckItemViewModel.Apply(DeviceChecks, result)), _closing.Token);
-                if (ArchiveReport != archive) return;
-                foreach (var check in report.Checks) CheckItemViewModel.Apply(DeviceChecks, check);
+                outdated = ArchiveReport != archive;
+                if (outdated) return;
+                CheckItemViewModel.Show(DeviceChecks, report.Checks);
                 DeviceReport = report;
                 PreparePlan(distro, archive);
             }
@@ -436,6 +438,8 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
         {
             IsCheckingDevice = false;
             UpdateNavigation();
+            // The archive changed during the check, so its images have to be compared with the phone again.
+            if (outdated) _ = CheckDeviceAsync();
         }
     }
 
@@ -612,9 +616,9 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
         Loc.Language = Loc.Language == AppLanguage.Russian ? AppLanguage.English : AppLanguage.Russian;
         _services.Settings.Language = Loc.Language == AppLanguage.Russian ? "ru" : "en";
         _services.SaveSettings();
-        // Most texts are computed on access; the rest is produced again here.
-        if (Plan is not null && SelectedDistro is { } distro && ArchiveReport is { } archive) PreparePlan(distro, archive);
+        // Most texts are computed on access; the reports and the plan are produced again here.
         foreach (var item in Distros) item.RefreshCommand.Execute(null);
+        if (ArchiveReport is not null || IsVerifying) _ = VerifyArchiveAsync();
         LanguageChanged?.Invoke();
     }
 

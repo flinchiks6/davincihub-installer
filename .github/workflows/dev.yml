@@ -14,6 +14,7 @@ jobs:
           - { os: ubuntu-latest, rid: linux-x64, tools: linux }
           - { os: windows-latest, rid: win-x64, tools: win }
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     defaults: { run: { shell: bash } }
     outputs:
       linux-x64: ${{ steps.package.outputs.linux-x64 }}
@@ -27,26 +28,24 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with: { global-json-file: global.json }
       - run: |
-          set -o pipefail
           {
           scripts/platform-tools.sh ${{ matrix.tools }}
           export DAVINCIHUB_TEST_TOOLS="${{ github.workspace }}/platform-tools/${{ matrix.tools }}" DAVINCIHUB_SCREENSHOTS=$PWD/shots
           dotnet test DavinciHub.slnx -c Release -nologo --blame-hang-timeout 5m --logger 'console;verbosity=normal'
-          } 2>&1 | tee out.txt
+          } > out.txt 2>&1
       - if: always()
         run: python .github/scripts/report.py "dev-${{ matrix.os }}" out.txt
       - if: always() && runner.os == 'Linux'
         run: pip install -q pillow; python .github/scripts/shots.py shots
       - id: package
         run: |
-          set -o pipefail
           {
           file=$(scripts/package.sh ${{ matrix.rid }} | tail -n 1)
           echo "file=$file" >> "$GITHUB_OUTPUT"
           echo "${{ matrix.rid }}=$(sha256sum "$file" | tr -d '*' | tr -s ' ')" >> "$GITHUB_OUTPUT"
           cat $GITHUB_OUTPUT; ls -l dist; ls -lR out/package | head -60
           DAVINCIHUB_GITHUB_TOKEN=$GITHUB_TOKEN scripts/smoke-test.sh "$file"
-          } 2>&1 | tee out2.txt
+          } > out2.txt 2>&1
       - if: always()
         run: python .github/scripts/report.py "pkg-${{ matrix.rid }}" out2.txt
       - if: always() && runner.os == 'Linux'
@@ -56,10 +55,20 @@ jobs:
           export DAVINCIHUB_GITHUB_TOKEN=$GITHUB_TOKEN
           time out/smoke/*/DavinciHUB-Installer --verify /tmp/Ubuntu-Davinci-GNOME-ubuntu-gnome-0.1.0.zip --distro ubuntu-davinci-gnome; echo "rc $?"
           DAVINCIHUB_TEST_FIRMWARE=/tmp/Ubuntu-Davinci-GNOME-ubuntu-gnome-0.1.0.zip DAVINCIHUB_TEST_TOOLS=$PWD/platform-tools/linux dotnet test DavinciHub.slnx -c Release --no-build -nologo --filter 'FullyQualifiedName~Official_archive' --logger 'console;verbosity=detailed'
-          export DISPLAY=:9 DAVINCIHUB_DATA_DIR=/tmp/shotdata; Xvfb :9 -screen 0 1280x900x24 & sleep 2; out/smoke/*/DavinciHUB-Installer & sleep 8; import -window root shots/real.png || xwd -root -out x.xwd; ls shots
-          } 2>&1 | tee out3.txt
+          } > out3.txt 2>&1 || true
           python .github/scripts/report.py "real-firmware" out3.txt
-          mkdir -p s2; cp shots/real.png s2/ && python .github/scripts/shots.py s2 || true
+      - if: always()
+        run: |
+          pip install -q pillow; mkdir -p s2
+          export DAVINCIHUB_DATA_DIR=$PWD/shotdata DAVINCIHUB_GITHUB_TOKEN=$GITHUB_TOKEN
+          if [[ $RUNNER_OS == Linux ]]; then
+            sudo apt-get install -qq -y imagemagick >/dev/null 2>&1 || true
+            export DISPLAY=:9; Xvfb :9 -screen 0 1280x900x24 >/dev/null 2>&1 & sleep 2
+          fi
+          export DISPLAY=:9; out/smoke/*/DavinciHUB-Installer* > app.txt 2>&1 & sleep 12
+          if [[ $RUNNER_OS == Linux ]]; then import -window root s2/real-linux.png; else python -c "from PIL import ImageGrab as g; g.grab().save('s2/real-windows.png')"; fi
+          python .github/scripts/shots.py s2
+          if [[ $RUNNER_OS == Linux ]]; then pkill DavinciHUB || true; pkill adb || true; pkill Xvfb || true; else taskkill //F //IM DavinciHUB-Installer.exe; taskkill //F //IM adb.exe; fi || true
       - uses: actions/cache/save@v6
         with:
           path: dist
