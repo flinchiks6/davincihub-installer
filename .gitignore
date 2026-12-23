@@ -1,0 +1,11 @@
+bin/
+obj/
+out/
+dist/
+artifacts/
+TestResults/
+.vs/
+.idea/
+.vscode/
+*.user
+/platform-tools/

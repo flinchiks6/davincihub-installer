@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "status": "locked",
+  "lockReason": {
+    "ru": "Прошивка Arch-Davinci отключена: официальный установочный скрипт недоступен публично, поэтому соответствие образов и разделов не подтверждено.",
+    "en": "Flashing Arch-Davinci is disabled: its official install script is not publicly available, so the image-to-partition mapping is unconfirmed."
+  },
+  "source": null,
+  "steps": []
+}

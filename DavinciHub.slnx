@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DavinciHub.Core/DavinciHub.Core.csproj" />
+    <Project Path="src/DavinciHub.App/DavinciHub.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DavinciHub.Tests/DavinciHub.Tests.csproj" />
+  </Folder>
+</Solution>

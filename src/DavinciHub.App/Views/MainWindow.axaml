@@ -1,0 +1,9 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DavinciHub.App.Views.MainWindow"
+        Title="DavinciHUB Installer"
+        Icon="/Assets/logo.png"
+        Width="1180" Height="800" MinWidth="960" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BackgroundBrush}"
+        DragDrop.AllowDrop="True" />

@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DavinciHub.App.ViewModels"
+             xmlns:v="using:DavinciHub.App.Views"
+             xmlns:c="using:DavinciHub.App.Controls"
+             xmlns:l="using:DavinciHub.App.Services"
+             x:Class="DavinciHub.App.Views.InstallView"
+             x:DataType="vm:MainViewModel">
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="36,32,36,24" RowSpacing="14">
+    <StackPanel Spacing="3">
+      <TextBlock Classes="title" Text="{l:T Ru='Установка', En='Installation'}" />
+      <TextBlock Classes="secondary" Text="{Binding SelectedDistro.Name, FallbackValue=''}" />
+    </StackPanel>
+
+    <Border Grid.Row="1" Classes="card" Padding="24,22">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="32">
+        <Panel Width="172" Height="172" VerticalAlignment="Center">
+          <c:ProgressRing Value="{Binding InstallFraction}" Thickness="7" />
+          <TextBlock Text="{Binding PercentText}" FontSize="36" LineHeight="44" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Panel>
+        <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto" RowSpacing="12" VerticalAlignment="Center">
+          <StackPanel Spacing="2">
+            <TextBlock Classes="heading" Text="{Binding InstallStage}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="small secondary" Text="{Binding InstallActivity}" TextTrimming="CharacterEllipsis" MinHeight="17" />
+          </StackPanel>
+          <Border Grid.Row="1" Height="1" Background="{DynamicResource LineBrush}" />
+          <v:StageListView Grid.Row="2" Items="{Binding Stages}" />
+        </Grid>
+      </Grid>
+    </Border>
+
+    <v:LogPanel Grid.Row="2" DataContext="{Binding Log}" />
+
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+      <Panel VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="9" IsVisible="{Binding IsPastPointOfNoReturn}">
+          <c:Icon Classes="warning" Kind="triangle-alert" Size="16" VerticalAlignment="Center" IsVisible="{Binding IsInstalling}" />
+          <TextBlock Classes="secondary" IsVisible="{Binding IsInstalling}" TextWrapping="Wrap"
+                     Text="{l:T Ru='Идёт запись, её нельзя безопасно прервать. Не отключайте кабель.', En='Writing in progress and cannot be stopped safely. Do not unplug the cable.'}" />
+        </StackPanel>
+      </Panel>
+      <Panel Grid.Column="1">
+        <Button Classes="primary" Command="{Binding RequestInstallCommand}" IsVisible="{Binding !IsInstalling}"
+                Content="{l:T Ru='Начать установку', En='Start installation'}" />
+        <Button Classes="secondary" Command="{Binding CancelInstallCommand}" IsVisible="{Binding IsInstalling}"
+                Content="{l:T Ru='Отменить', En='Cancel'}" />
+      </Panel>
+    </Grid>
+  </Grid>
+</UserControl>

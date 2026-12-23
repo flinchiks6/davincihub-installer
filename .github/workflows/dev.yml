@@ -1,0 +1,35 @@
+name: dev
+on:
+  push:
+    branches: ['arena/**']
+permissions:
+  contents: read
+  checks: write
+jobs:
+  dev:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: { global-json-file: global.json }
+      - run: |
+          set -o pipefail
+          {
+          [[ $RUNNER_OS == Windows ]] && n=win || n=linux
+          curl -sSfLo pt.zip https://dl.google.com/android/repository/platform-tools_r37.0.3-$n.zip && unzip -q pt.zip
+          export DAVINCIHUB_TEST_TOOLS=$PWD/platform-tools DAVINCIHUB_SCREENSHOTS=$PWD/shots
+          [[ $RUNNER_OS == Windows ]] && export DAVINCIHUB_TEST_TOOLS=$(cygpath -w $PWD/platform-tools)
+          dotnet build -c Release -nologo -v q -clp:NoSummary 2>&1 | sort -u && dotnet test -c Release --no-build -nologo --blame-hang-timeout 4m --logger 'console;verbosity=normal'
+          } 2>&1 | tee out.txt
+      - if: always()
+        run: python .github/scripts/report.py "dev-${{ matrix.os }}" out.txt
+      - if: always() && runner.os == 'Linux'
+        run: pip install -q pillow; python .github/scripts/shots.py shots
