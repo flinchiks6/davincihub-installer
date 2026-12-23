@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DavinciHub.App.ViewModels"
+             xmlns:v="using:DavinciHub.App.Views"
+             xmlns:c="using:DavinciHub.App.Controls"
+             xmlns:l="using:DavinciHub.App.Services"
+             x:Class="DavinciHub.App.Views.CompleteView"
+             x:DataType="vm:MainViewModel">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel MaxWidth="760" Margin="36,44,36,32" Spacing="18">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+        <c:Icon Kind="{Binding ResultIcon}" Size="34" Classes="muted" Classes.success="{Binding IsSuccess}" Classes.error="{Binding IsFailure}" VerticalAlignment="Top" />
+        <StackPanel Grid.Column="1" Spacing="4">
+          <TextBlock Classes="title" Text="{Binding ResultTitle}" />
+          <TextBlock Classes="secondary" Classes.error="{Binding IsFailure}" Text="{Binding ResultText}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Grid>
+
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <TextBlock Classes="heading" Text="{l:T Ru='Выполненные операции', En='Operations'}" />
+          <v:StageListView Items="{Binding CompletedStages}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="heading" Text="{l:T Ru='Что дальше', En='What to do next'}" />
+          <ItemsControl ItemsSource="{Binding NextSteps}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                  <c:Icon Classes="muted" Kind="arrow-right" Size="14" VerticalAlignment="Top" Margin="0,3,0,0" />
+                  <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding}" TextWrapping="Wrap" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <DockPanel LastChildFill="False">
+        <Button Classes="ghost" Command="{Binding GoHomeCommand}" Content="{l:T Ru='На главную', En='Home'}" Margin="-10,0,0,0" />
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10">
+          <Button Classes="secondary" Command="{Binding Log.SaveCommand}" Content="{l:T Ru='Сохранить TXT', En='Save TXT'}" />
+          <Button Classes="secondary" Command="{Binding OpenLogFileCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Kind="file-text" Size="16" VerticalAlignment="Center" />
+              <TextBlock Text="{l:T Ru='Открыть журнал', En='Open the log'}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="primary" Command="{Binding RebootPhoneCommand}" IsVisible="{Binding IsSuccess}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Kind="power" Size="16" VerticalAlignment="Center" />
+              <TextBlock Text="{l:T Ru='Перезагрузить телефон', En='Reboot the phone'}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </DockPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

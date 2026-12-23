@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DavinciHub.App.ViewModels"
+             xmlns:c="using:DavinciHub.App.Controls"
+             xmlns:l="using:DavinciHub.App.Services"
+             xmlns:i="using:DavinciHub.Core.Install"
+             x:Class="DavinciHub.App.Views.ConfirmView"
+             x:DataType="vm:MainViewModel">
+  <Border Background="{DynamicResource ScrimBrush}">
+    <Border Classes="card" Width="540" Padding="26,24" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{DynamicResource LineStrongBrush}">
+      <StackPanel Spacing="16">
+        <TextBlock Classes="heading" FontSize="17" LineHeight="24" TextWrapping="Wrap"
+                   Text="{l:T Ru='Установка удалит текущую систему и все данные на телефоне', En='Installation will erase the current system and all data on the phone'}" />
+        <TextBlock Classes="secondary" TextWrapping="Wrap"
+                   Text="{l:T Ru='Android, приложения, фотографии и файлы будут стёрты без возможности восстановления. Сделайте резервную копию и зарядите телефон.', En='Android, apps, photos and files will be erased permanently. Make a backup and charge the phone first.'}" />
+
+        <Border Background="{DynamicResource BackgroundBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="16,14">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto" RowSpacing="4">
+              <TextBlock Classes="small muted" Text="{l:T Ru='Система', En='System'}" />
+              <TextBlock Grid.Column="1" Classes="small" Text="{Binding SelectedDistro.Name, FallbackValue=''}" />
+              <TextBlock Grid.Row="1" Classes="small muted" Text="{l:T Ru='Телефон', En='Phone'}" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Classes="small" Text="{Binding DeviceReport.Serial, FallbackValue=''}" />
+            </Grid>
+            <Border Height="1" Background="{DynamicResource LineBrush}" />
+            <ItemsControl ItemsSource="{Binding Plan.Steps, FallbackValue={x:Null}}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="i:PlannedStep">
+                  <TextBlock Classes="mono small" Text="{Binding Command}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <CheckBox IsChecked="{Binding IsRiskAccepted}">
+          <TextBlock TextWrapping="Wrap" Text="{l:T Ru='Я понимаю, что все данные на этом телефоне будут удалены', En='I understand that all data on this phone will be erased'}" />
+        </CheckBox>
+
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+          <Button Classes="secondary" Command="{Binding DismissConfirmationCommand}" Content="{l:T Ru='Вернуться', En='Go back'}" />
+          <Button Classes="danger" Command="{Binding ConfirmInstallCommand}" Content="{l:T Ru='Стереть и установить', En='Erase and install'}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Border>
+</UserControl>

@@ -1,0 +1,142 @@
+name: Build and release
+
+# Every pull request and every push to main is built and tested on Linux and Windows.
+# A release is created only on main, only after both builds have succeeded, and only for a version that has no tag yet.
+# Builds are published only as GitHub Release assets; Actions Artifacts are never used.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: ${{ matrix.rid }}
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, rid: linux-x64, tools: linux }
+          - { os: windows-latest, rid: win-x64, tools: win }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    outputs:
+      linux-x64: ${{ steps.package.outputs.linux-x64 }}
+      win-x64: ${{ steps.package.outputs.win-x64 }}
+      attempt: ${{ github.run_attempt }} # stays the same when only the release job is run again
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Check the changelog
+        run: scripts/release-notes.sh "$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)"
+
+      - name: Test
+        run: |
+          scripts/platform-tools.sh ${{ matrix.tools }}
+          export DAVINCIHUB_TEST_TOOLS="${{ github.workspace }}/platform-tools/${{ matrix.tools }}"
+          dotnet test DavinciHub.slnx -c Release -nologo --blame-hang-timeout 5m --logger 'console;verbosity=normal'
+
+      - name: Package
+        id: package
+        run: |
+          file=$(scripts/package.sh ${{ matrix.rid }} | tail -n 1)
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          echo "${{ matrix.rid }}=$(sha256sum "$file" | tr -d '*' | tr -s ' ')" >> "$GITHUB_OUTPUT"
+
+      - name: Test the package
+        run: scripts/smoke-test.sh "${{ steps.package.outputs.file }}"
+        env:
+          DAVINCIHUB_GITHUB_TOKEN: ${{ github.token }}
+
+      # Hands the tested files over to the release job of this run, which deletes them afterwards.
+      - uses: actions/cache/save@v6
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: dist
+          key: package-${{ matrix.rid }}-${{ github.run_id }}-${{ github.run_attempt }}
+          enableCrossOsArchive: true
+
+  release:
+    name: Release
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # create the release
+      actions: write # delete the temporary packages
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the version
+        id: version
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
+            echo "::notice::v$version is already released. Change <Version> in Directory.Build.props to publish a new one."
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/cache/restore@v6
+        if: steps.version.outputs.new
+        with:
+          path: dist
+          key: package-linux-x64-${{ github.run_id }}-${{ needs.build.outputs.attempt }}
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v6
+        if: steps.version.outputs.new
+        with:
+          path: dist
+          key: package-win-x64-${{ github.run_id }}-${{ needs.build.outputs.attempt }}
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+
+      - name: Create the release
+        if: steps.version.outputs.new
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          CHECKSUMS: |
+            ${{ needs.build.outputs.linux-x64 }}
+            ${{ needs.build.outputs.win-x64 }}
+        run: |
+          # Exactly the files that were tested, nothing else.
+          sed '/^$/d' <<<"$CHECKSUMS" | sed 's/^\([0-9a-f]*\) */\1  /' > checksums.txt
+          [[ $(wc -l < checksums.txt) == 2 && $(ls dist | wc -l) == 2 ]]
+          sha256sum -c checksums.txt
+          for file in dist/DavinciHUB-Installer-*; do (cd dist && sha256sum "${file#dist/}" > "${file#dist/}.sha256"); done
+
+          scripts/release-notes.sh "$VERSION" > notes.md
+          # Nobody sees the release until every asset is uploaded and compared with the tested file.
+          gh release create "v$VERSION" dist/* --draft --target "$GITHUB_SHA" --title "DavinciHUB Installer $VERSION" --notes-file notes.md
+          id=$(gh api "repos/$GH_REPO/releases?per_page=20" --jq "map(select(.draft and .tag_name == \"v$VERSION\")) | first | .id")
+          for file in dist/*; do
+            digest=$(gh api "repos/$GH_REPO/releases/$id/assets" --jq ".[] | select(.name == \"${file#dist/}\") | .digest")
+            if [[ $digest != "sha256:$(sha256sum "$file" | cut -d' ' -f1)" ]]; then
+              gh api -X DELETE "repos/$GH_REPO/releases/$id" # only the draft created above
+              echo "::error::Asset ${file#dist/} differs from the tested file"
+              exit 1
+            fi
+          done
+          gh api -X PATCH "repos/$GH_REPO/releases/$id" -F draft=false -f make_latest=true --jq .html_url
+
+      - name: Delete the temporary packages
+        run: |
+          for rid in linux-x64 win-x64; do gh cache delete "package-$rid-${{ github.run_id }}-${{ needs.build.outputs.attempt }}" || true; done

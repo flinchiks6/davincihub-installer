@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DavinciHub.App.ViewModels"
+             xmlns:c="using:DavinciHub.App.Controls"
+             x:Class="DavinciHub.App.Views.StageListView"
+             x:Name="Root">
+  <ItemsControl ItemsSource="{Binding #Root.Items}">
+    <ItemsControl.ItemsPanel>
+      <ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate>
+    </ItemsControl.ItemsPanel>
+    <ItemsControl.ItemTemplate>
+      <DataTemplate DataType="vm:StageViewModel">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+          <c:Icon Classes="muted" Classes.success="{Binding IsSucceeded}" Classes.error="{Binding IsFailed}" Classes.spin="{Binding IsRunning}"
+                  Kind="{Binding Icon}" Size="16" VerticalAlignment="Top" Margin="0,2,0,0" />
+          <StackPanel Grid.Column="1">
+            <TextBlock Classes="strong" Classes.secondary="{Binding IsIdle}" Text="{Binding Title}" TextWrapping="Wrap" />
+            <TextBlock Classes="small muted" Text="{Binding Description}" TextWrapping="Wrap" IsVisible="{Binding HasDescription}" />
+          </StackPanel>
+          <TextBlock Grid.Column="2" Classes="small muted" Text="{Binding Duration}" Margin="0,1,0,0" />
+        </Grid>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</UserControl>

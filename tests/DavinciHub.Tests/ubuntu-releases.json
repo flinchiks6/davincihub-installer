@@ -1,0 +1,51 @@
+[
+    {
+        "assets": [
+            {
+                "browser_download_url": "https://github.com/flinchiks6/Ubuntu-Davinci/releases/download/ubuntu-gnome-0.1.0/Ubuntu-Davinci-GNOME-ubuntu-gnome-0.1.0.zip",
+                "digest": "sha256:d62c0100111513e91d122c154e69b7a21fab04176e2b571cbdfa81cdf2ac3c69",
+                "id": 893053440,
+                "name": "Ubuntu-Davinci-GNOME-ubuntu-gnome-0.1.0.zip",
+                "size": 1434273835,
+                "state": "uploaded",
+                "url": "https://api.github.com/repos/flinchiks6/Ubuntu-Davinci/releases/assets/893053440"
+            }
+        ],
+        "body": "Ubuntu 24.04 LTS GNOME image for Xiaomi Mi 9T (davinci).\r\n\r\nThis release packages an already completed GitHub Actions artifact.\r\nNo kernel or root filesystem build is performed by this publishing workflow.\r\n\r\nSource build run: https://github.com/flinchiks6/Ubuntu-Davinci/actions/runs/49786733140\r\n\r\nDevice: Xiaomi Mi 9T (davinci)\r\nArchitecture: ARM64\r\n\r\nImportant: current firmware limitations\r\nDisabling Bluetooth may crash the system. Rapid brightness changes may cause graphical artifacts. Turning the screen off may hang the system and require a forced reboot. USB OTG should be connected before powering on; hot-plugging after boot may not work. Review the [full troubleshooting notes](https://flinchiks6.github.io/ubuntu-davinci-site/docs/troubleshooting.html) before daily use.\r\n\r\nVerify the included SHA256SUMS before installation. Read the repository README and installer instructions carefully. Installation can erase device data.",
+        "draft": false,
+        "html_url": "https://github.com/flinchiks6/Ubuntu-Davinci/releases/tag/ubuntu-gnome-0.1.0",
+        "name": "Ubuntu Davinci GNOME ubuntu-gnome-0.1.0",
+        "prerelease": false,
+        "published_at": "2026-12-16T23:51:55Z",
+        "tag_name": "ubuntu-gnome-0.1.0"
+    },
+    {
+        "assets": [
+            {
+                "browser_download_url": "https://github.com/flinchiks6/Ubuntu-Davinci/releases/download/davinci-kernel-49646860702/kernel-fix.tar.gz",
+                "digest": "sha256:c322addc5b99ecd1c9bf296eecf57ccf0d716065e7b8dfb4e6e8b738ed38d4ff",
+                "id": 887296604,
+                "name": "kernel-fix.tar.gz",
+                "size": 25416809,
+                "state": "uploaded",
+                "url": "https://api.github.com/repos/flinchiks6/Ubuntu-Davinci/releases/assets/887296604"
+            },
+            {
+                "browser_download_url": "https://github.com/flinchiks6/Ubuntu-Davinci/releases/download/davinci-kernel-49646860702/SHA256SUMS",
+                "digest": "sha256:17c7d332b7852040d3a97b40dea7204397ab6afe6656c7fb4159c2153c6d63a3",
+                "id": 887296607,
+                "name": "SHA256SUMS",
+                "size": 108,
+                "state": "uploaded",
+                "url": "https://api.github.com/repos/flinchiks6/Ubuntu-Davinci/releases/assets/887296607"
+            }
+        ],
+        "body": "Device: Xiaomi Mi 9T (davinci).\\nSource: SheroAbi/mi9t-mainline-linux @ 3c7f1c33cef24511f25cdcde338e4f7800cf60ea.\\nKernel package validated by CI.\\nUse this exact tag as the kernel_tag input in the GNOME image workflow.",
+        "draft": false,
+        "html_url": "https://github.com/flinchiks6/Ubuntu-Davinci/releases/tag/davinci-kernel-49646860702",
+        "name": "Mi 9T kernel 7.1.0-sm7150fix (3)",
+        "prerelease": false,
+        "published_at": "2026-12-15T21:46:40Z",
+        "tag_name": "davinci-kernel-49646860702"
+    }
+]

@@ -1,0 +1,35 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Graphite surfaces, white type, colour only for status. -->
+  <SolidColorBrush x:Key="BackgroundBrush" Color="#0B0B0C" />
+  <SolidColorBrush x:Key="SidebarBrush" Color="#0F0F11" />
+  <SolidColorBrush x:Key="SurfaceBrush" Color="#141416" />
+  <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#1A1A1D" />
+  <SolidColorBrush x:Key="SurfaceActiveBrush" Color="#212125" />
+  <SolidColorBrush x:Key="LineBrush" Color="#242428" />
+  <SolidColorBrush x:Key="LineStrongBrush" Color="#34343A" />
+  <SolidColorBrush x:Key="TextBrush" Color="#F4F4F5" />
+  <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A6A6AE" />
+  <SolidColorBrush x:Key="TextMutedBrush" Color="#7F7F88" />
+  <SolidColorBrush x:Key="PrimaryBrush" Color="#F4F4F5" />
+  <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#D4D4D8" />
+  <SolidColorBrush x:Key="OnPrimaryBrush" Color="#0B0B0C" />
+  <SolidColorBrush x:Key="SuccessBrush" Color="#4CC38A" />
+  <SolidColorBrush x:Key="WarningBrush" Color="#E2A84B" />
+  <SolidColorBrush x:Key="ErrorBrush" Color="#F2676B" />
+  <SolidColorBrush x:Key="DangerBrush" Color="#D9383E" />
+  <SolidColorBrush x:Key="DangerHoverBrush" Color="#E5484D" />
+  <SolidColorBrush x:Key="ErrorSurfaceBrush" Color="#1F1315" />
+  <SolidColorBrush x:Key="ErrorLineBrush" Color="#43212A" />
+  <SolidColorBrush x:Key="WarningSurfaceBrush" Color="#1C1811" />
+  <SolidColorBrush x:Key="WarningLineBrush" Color="#3D331F" />
+  <SolidColorBrush x:Key="ScrimBrush" Color="#B3000000" />
+
+  <FontFamily x:Key="MonoFont">avares://DavinciHUB-Installer/Assets/Fonts#JetBrains Mono NL</FontFamily>
+
+  <!-- The accent is white, so the check mark must be dark. -->
+  <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#0B0B0C" />
+  <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#0B0B0C" />
+  <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#0B0B0C" />
+</ResourceDictionary>

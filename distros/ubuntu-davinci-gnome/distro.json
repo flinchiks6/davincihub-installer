@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "ubuntu-davinci-gnome",
+  "order": 10,
+  "name": "Ubuntu-Davinci GNOME",
+  "baseSystem": "Ubuntu 24.04 LTS",
+  "architecture": "ARM64",
+  "desktop": "GNOME",
+  "description": {
+    "ru": "Полноценная настольная Ubuntu 24.04 с GNOME на Wayland и ядром, близким к mainline.",
+    "en": "A full Ubuntu 24.04 desktop with GNOME on Wayland and a near-mainline kernel."
+  },
+  "iconPath": "M17.61 0.455C15.727 0.455 14.2 1.982 14.2 3.865C14.2 5.748 15.727 7.275 17.61 7.275C19.493 7.275 21.02 5.748 21.02 3.865C21.02 1.982 19.493 0.455 17.61 0.455ZM12.92 0.8C8.923 0.777 5.137 2.941 3.148 6.451C3.235 6.446 3.321 6.444 3.408 6.444C4.321 6.445 5.216 6.7 5.993 7.181C7.518 4.979 10.01 3.646 12.688 3.6C12.743 2.594 13.104 1.629 13.723 0.834C13.456 0.813 13.188 0.802 12.92 0.8ZM22.146 5.794C21.752 6.722 21.082 7.506 20.228 8.04C21.616 10.66 21.512 13.82 19.955 16.343C20.753 16.996 21.325 17.885 21.587 18.883C24.585 15.1 24.811 9.819 22.146 5.794ZM3.41 7.932C1.527 7.932 0 9.459 0 11.342C0.001 13.225 1.527 14.751 3.41 14.751C5.293 14.751 6.82 13.224 6.82 11.341C6.82 9.458 5.293 7.931 3.41 7.931V7.932ZM5.437 15.798C4.525 16.212 3.507 16.337 2.522 16.156C3.906 19.579 6.901 22.089 10.513 22.854C11.309 23.025 12.121 23.108 12.935 23.103C12.309 22.283 11.959 21.285 11.936 20.253C11.655 20.222 11.376 20.176 11.1 20.117C8.659 19.601 6.58 18.015 5.437 15.797L5.437 15.798ZM16.842 16.726C14.959 16.726 13.432 18.253 13.432 20.136C13.432 22.019 14.959 23.546 16.842 23.546C18.725 23.546 20.252 22.019 20.252 20.136C20.252 18.253 18.725 16.726 16.842 16.726Z",
+  "repository": "flinchiks6/Ubuntu-Davinci",
+  "release": {
+    "tagPattern": "^ubuntu-gnome-(?<version>\\d.*)$",
+    "assetPattern": "^Ubuntu-Davinci-GNOME-.+\\.zip$",
+    "includePrereleases": false
+  },
+  "archive": {
+    "files": [
+      {
+        "name": "uboot.img",
+        "required": true,
+        "maxSizeMiB": 128,
+        "formats": [
+          "android-boot"
+        ],
+        "mustContain": [
+          "xiaomi,davinci"
+        ],
+        "shouldContain": []
+      },
+      {
+        "name": "esp.img",
+        "required": true,
+        "maxSizeMiB": 1024,
+        "formats": [
+          "fat32"
+        ],
+        "mustContain": [
+          "xiaomi,davinci"
+        ],
+        "shouldContain": [
+          "title Ubuntu"
+        ]
+      },
+      {
+        "name": "rootfs.img",
+        "required": true,
+        "maxSizeMiB": 32768,
+        "formats": [
+          "android-sparse",
+          "ext4"
+        ],
+        "mustContain": [],
+        "shouldContain": []
+      }
+    ],
+    "checksums": {
+      "file": "SHA256SUMS",
+      "required": true
+    }
+  },
+  "compatibility": {
+    "deviceName": "Xiaomi Mi 9T",
+    "products": [
+      "davinci"
+    ]
+  },
+  "notes": [
+    {
+      "ru": "Не выключайте экран: после этого система может зависнуть и потребовать принудительной перезагрузки.",
+      "en": "Avoid turning the screen off: the system may hang afterwards and need a forced reboot."
+    },
+    {
+      "ru": "Отключение Bluetooth может привести к сбою системы.",
+      "en": "Turning Bluetooth off may crash the system."
+    },
+    {
+      "ru": "Быстрое изменение яркости может вызывать графические артефакты.",
+      "en": "Changing the brightness quickly may cause graphical artifacts."
+    },
+    {
+      "ru": "Устройства USB OTG определяются, только если подключены до включения телефона.",
+      "en": "USB OTG devices are detected only when connected before the phone is powered on."
+    }
+  ],
+  "afterInstall": [
+    {
+      "ru": "Первая загрузка дольше обычной: корневой раздел расширяется на весь userdata и создаются ключи SSH.",
+      "en": "The first boot takes longer than usual: the root partition grows to all of userdata and SSH keys are created."
+    },
+    {
+      "ru": "Калибровка Wi‑Fi применяется после второй перезагрузки.",
+      "en": "The Wi‑Fi calibration takes effect after the second reboot."
+    },
+    {
+      "ru": "Вернуться на Android можно, прошив заводскую fastboot-прошивку Mi 9T. Загрузчик Xiaomi установка не изменяет.",
+      "en": "To return to Android, flash a stock Mi 9T fastboot ROM. The installation never modifies the Xiaomi bootloader."
+    }
+  ]
+}
