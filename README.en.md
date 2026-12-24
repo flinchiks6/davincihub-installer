@@ -9,9 +9,9 @@ A Linux and Windows application that installs Linux on Xiaomi Mi 9T (`davinci`, 
 | Distribution | Source | Status |
 | --- | --- | --- |
 | Ubuntu-Davinci GNOME, Ubuntu 24.04 ARM64 | [flinchiks6/Ubuntu-Davinci](https://github.com/flinchiks6/Ubuntu-Davinci) | verification and installation |
-| Arch-Davinci KDE Plasma, ARM64 | `flinchiks6/Arch-Davinci` | archive verification only |
+| Arch-Davinci KDE Plasma, Arch Linux ARM64 | [flinchiks6/Arch-Davinci](https://github.com/flinchiks6/Arch-Davinci) | verification and installation, experimental build |
 
-Writing Arch-Davinci is disabled on purpose: its repository is private, so there is nothing to check the image-to-partition mapping against.
+Arch-Davinci 0.1.0 is built for phones with a Samsung display. The Visionox display variant needs an image with another device tree.
 
 > **Installation erases Android and all data on the phone.** The application never modifies the Xiaomi bootloader, so Fastboot stays available and you can return to Android by flashing a stock fastboot ROM.
 
@@ -57,7 +57,7 @@ To check a downloaded file: `sha256sum -c FILE.sha256` on Linux, `Get-FileHash F
 
 **During the installation:** the device is checked again before the images are extracted, after that and before every write. You can cancel until the first write; interrupting `fastboot` later is dangerous, so the button and closing the window are disabled. Success is shown only if the bootloader confirmed every operation.
 
-The Ubuntu sequence comes from the official script [`flash.py`](https://github.com/SheroAbi/mi9t-mainline-linux/blob/3c7f1c33cef24511f25cdcde338e4f7800cf60ea/scripts/flash/flash.py):
+The sequence for both systems comes from the script [`flash.py`](https://github.com/SheroAbi/mi9t-mainline-linux/blob/3c7f1c33cef24511f25cdcde338e4f7800cf60ea/scripts/flash/flash.py):
 
 ```text
 fastboot erase dtbo
@@ -65,6 +65,8 @@ fastboot flash boot uboot.img
 fastboot flash cache esp.img
 fastboot flash userdata rootfs.img
 ```
+
+Arch-Davinci has no flashing script of its own. Its images are built from the same revision of the sources as this script and expect the same partitions: the root on `/dev/sda32` (`userdata`) and the boot partition on `/dev/sda30` (`cache`).
 
 ## Application files
 
@@ -109,8 +111,6 @@ Create `distros/<id>/` with two files modelled on `distros/ubuntu-davinci-gnome/
 - `install.json`: the `erase` and `flash` steps in order and a link to the official script in `source`. Until the steps are checked against the script, keep `"status": "locked"` and give a `lockReason`.
 
 The application validates profiles strictly at startup. Partitions outside the list in `PartitionPolicy.cs` (bootloader, modem, `persist` and others) cannot be reached from JSON.
-
-To enable Arch-Davinci, check the files and release search rules in `distro.json`, copy the steps of the official script to `install.json` and set `"status": "verified"`.
 
 ## Publishing a version
 

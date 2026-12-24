@@ -9,9 +9,9 @@
 | Дистрибутив | Источник | Состояние |
 | --- | --- | --- |
 | Ubuntu-Davinci GNOME, Ubuntu 24.04 ARM64 | [flinchiks6/Ubuntu-Davinci](https://github.com/flinchiks6/Ubuntu-Davinci) | проверка и установка |
-| Arch-Davinci KDE Plasma, ARM64 | `flinchiks6/Arch-Davinci` | только проверка архива |
+| Arch-Davinci KDE Plasma, Arch Linux ARM64 | [flinchiks6/Arch-Davinci](https://github.com/flinchiks6/Arch-Davinci) | проверка и установка, экспериментальная сборка |
 
-Запись Arch-Davinci отключена намеренно: репозиторий закрыт, поэтому соответствие образов и разделов не с чем сверить.
+Сборка Arch-Davinci 0.1.0 рассчитана на телефоны с дисплеем Samsung. Для варианта с дисплеем Visionox нужен образ с другим деревом устройств.
 
 > **Установка удаляет Android и все данные на телефоне.** Загрузчик Xiaomi программа не изменяет, поэтому Fastboot остаётся доступен и на Android можно вернуться, прошив заводскую fastboot-прошивку.
 
@@ -57,7 +57,7 @@ sudo udevadm control --reload && sudo udevadm trigger
 
 **Во время установки:** устройство проверяется снова перед распаковкой, после неё и перед каждой записью. Отменить можно до первой записи; после неё прерывать `fastboot` опасно, поэтому кнопка и закрытие окна отключаются. Успех показывается, только если загрузчик подтвердил каждую операцию.
 
-Последовательность для Ubuntu взята из официального скрипта [`flash.py`](https://github.com/SheroAbi/mi9t-mainline-linux/blob/3c7f1c33cef24511f25cdcde338e4f7800cf60ea/scripts/flash/flash.py):
+Последовательность для обеих систем взята из скрипта [`flash.py`](https://github.com/SheroAbi/mi9t-mainline-linux/blob/3c7f1c33cef24511f25cdcde338e4f7800cf60ea/scripts/flash/flash.py):
 
 ```text
 fastboot erase dtbo
@@ -65,6 +65,8 @@ fastboot flash boot uboot.img
 fastboot flash cache esp.img
 fastboot flash userdata rootfs.img
 ```
+
+У Arch-Davinci своего скрипта прошивки нет. Его образы собраны на той же версии исходников, что и этот скрипт, и ждут те же разделы: корень на `/dev/sda32` (`userdata`), загрузочный раздел на `/dev/sda30` (`cache`).
 
 ## Файлы программы
 
@@ -109,8 +111,6 @@ scripts/package.sh linux-x64                 # готовый пакет в dist
 - `install.json`: шаги `erase` и `flash` по порядку и ссылка на официальный скрипт в `source`. Пока шаги не сверены со скриптом, оставьте `"status": "locked"` и укажите `lockReason`.
 
 Программа строго проверяет профиль при запуске. Разделы вне списка в `PartitionPolicy.cs` (загрузчик, модем, `persist` и другие) недоступны из JSON.
-
-Чтобы включить Arch-Davinci, сверьте файлы и правила поиска релиза в `distro.json`, перенесите шаги из официального скрипта в `install.json` и поставьте `"status": "verified"`.
 
 ## Выпуск версии
 
