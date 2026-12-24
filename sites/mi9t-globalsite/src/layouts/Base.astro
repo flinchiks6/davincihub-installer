@@ -2,61 +2,47 @@
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import type { Lang } from "../data/content";
-import { asset, absolute } from "../lib/paths";
+import { asset } from "../lib/paths";
 
-interface Props {
-  title: string;
-  description: string;
-  lang: Lang;
-  path: string;
-}
-
-const { title, description, lang, path } = Astro.props;
-const image = absolute(asset("images/ubuntu-desktop.webp"));
-const canonical = absolute(path);
+interface Props { title: string; description: string; path?: string; }
+const { title, description, path = "" } = Astro.props;
+const canonical = `https://flinchiks6.github.io/mi9t-globalsite/${path}`;
+const fullTitle = path ? `${title} — DavinciHUB` : "DavinciHUB";
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang="ru" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" type="image/svg+xml" href={asset("mark.svg")} />
     <link rel="canonical" href={canonical} />
-    <meta property="og:title" content={title} />
+    <link rel="icon" href={asset("mark.svg")} type="image/svg+xml" />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={image} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:image" content={asset("images/mi9t-hero.png")} />
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem("davincihub-theme");
+        if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+      } catch {}
+    </script>
   </head>
   <body>
-    <Header lang={lang} path={path} />
+    <Header />
     <main id="content">
       <slot />
     </main>
-    <Footer lang={lang} />
-    <script is:inline>
-      document.addEventListener("click", (event) => {
-        const target = event.target;
-        if (!(target instanceof Element)) return;
-        const button = target.closest("[data-copy]");
-        if (!(button instanceof HTMLButtonElement)) return;
-        const value = button.getAttribute("data-copy") || "";
-        const done = button.getAttribute("data-copied") || "OK";
-        const previous = button.textContent;
-        navigator.clipboard.writeText(value).then(() => {
-          button.textContent = done;
-          window.setTimeout(() => {
-            button.textContent = previous;
-          }, 1400);
-        }).catch(() => {});
-      });
+    <Footer />
+    <script>
+      import { initMotion } from "../scripts/motion";
+      const start = () => initMotion();
+      start();
+      document.addEventListener("astro:page-load", start);
     </script>
   </body>
 </html>

@@ -1,0 +1,112 @@
+---
+import Base from "../../layouts/Base.astro";
+import Logo from "../../components/Logo.astro";
+import { getSystem, systems, toneLabel, links } from "../../data/site";
+import { asset, href } from "../../lib/paths";
+
+export function getStaticPaths() {
+  return systems.map((system) => ({ params: { slug: system.slug }, props: { system } }));
+}
+const { system } = Astro.props;
+const install = system.slug === "ubuntu" ? "wiki/install-ubuntu" : "wiki/install-arch";
+---
+
+<Base title={system.name} description={system.about} path={`firmware/${system.slug}/`}>
+  <article class="wrap page">
+    <header class="system-hero">
+      <div data-hero>
+        <p class="kicker">{system.desktop} · {system.arch}</p>
+        <div class="identity">
+          <Logo name={system.logo} size={48} />
+          <h1>{system.name}</h1>
+        </div>
+        <p class="lede">{system.about}</p>
+        <div class="actions">
+          {system.zip && <a class="btn btn-primary" href={system.zip}>Скачать {system.version}</a>}
+          <a class="btn btn-ghost" href={system.repo}>GitHub</a>
+        </div>
+      </div>
+      {system.shots[0] && (
+        <figure class="shot" data-reveal>
+          <img src={asset(system.shots[0].src)} alt={system.shots[0].alt} width="1200" height="675" />
+          {system.shots[0].caption && <figcaption>{system.shots[0].caption}</figcaption>}
+        </figure>
+      )}
+      {system.cover && (
+        <figure class="shot" data-reveal>
+          <img src={asset(system.cover.src)} alt={system.cover.alt} width="1600" height="900" />
+          <figcaption>Рисунок, не снимок экрана телефона.</figcaption>
+        </figure>
+      )}
+    </header>
+
+    {system.shots.length > 1 && (
+      <ul class="gallery">
+        {system.shots.slice(1).map((shot) => (
+          <li><figure class="frame"><img src={asset(shot.src)} alt={shot.alt} loading="lazy" width="1200" height="675" /></figure></li>
+        ))}
+      </ul>
+    )}
+
+    <dl class="facts">
+      <div class="fact"><span>Версия</span><b>{system.version}</b></div>
+      <div class="fact"><span>Дата релиза</span><b>{system.date}</b></div>
+      <div class="fact"><span>Архитектура</span><b>{system.arch}</b></div>
+      <div class="fact"><span>Ядро</span><b>{system.kernel}</b></div>
+      <div class="fact"><span>Рабочий стол</span><b>{system.desktop}</b></div>
+      <div class="fact"><span>Размер архива</span><b>{system.size}</b></div>
+    </dl>
+
+    {system.user && (
+      <aside class="slip">
+        <div class="slip-row">
+          <span>Пользователь <b>{system.user}</b></span>
+          {system.password && <span>Пароль <code>{system.password}</code></span>}
+          {system.password && <button class="copy" type="button" data-copy={system.password}>Скопировать</button>}
+        </div>
+        <p>{system.credential}</p>
+      </aside>
+    )}
+
+    <section class="split">
+      <div>
+        <h2>Совместимость</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Часть</th><th>Состояние</th></tr></thead>
+            <tbody>
+              {system.issues.map((issue) => (
+                <tr>
+                  <td>{issue.name}<br /><span class="muted">{issue.note}</span></td>
+                  <td class={`tone-${issue.tone}`}>{toneLabel[issue.tone]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h2>Установка</h2>
+        {system.warnings.map((warning) => <p class="warn">{warning}</p>)}
+        <ol class="steps">
+          <li><i>01</i><span>Скопируйте данные. Установка стирает Android.</span></li>
+          <li><i>02</i><span>Разблокируйте загрузчик и войдите в Fastboot.</span></li>
+          <li><i>03</i><span>В DavinciHUB Installer выберите {system.installName} или следуйте ручным шагам в Wiki.</span></li>
+        </ol>
+        <div class="actions">
+          <a class="btn btn-primary" href={links.installerLatest}>Открыть установщик</a>
+          <a class="btn btn-ghost" href={href(install)}>Полная инструкция</a>
+        </div>
+      </div>
+    </section>
+  </article>
+</Base>
+<script>
+  document.querySelectorAll("[data-copy]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const value = button.getAttribute("data-copy") || "";
+      await navigator.clipboard.writeText(value);
+      button.textContent = "Скопировано";
+    });
+  });
+</script>

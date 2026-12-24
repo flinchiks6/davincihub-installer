@@ -1,0 +1,23 @@
+---
+interface Props { name: "ubuntu" | "arch" | "none"; size?: number; }
+const { name, size = 42 } = Astro.props;
+---
+
+{name === "ubuntu" && (
+  <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+    <circle cx="24" cy="24" r="23" fill="#111"/>
+    <circle cx="24" cy="24" r="7" fill="none" stroke="#e95420" stroke-width="2.4"/>
+    <g fill="none" stroke="#e95420" stroke-width="2.4" stroke-linecap="round">
+      <path d="M24 8.5a4 4 0 1 0 0 .1"/><path d="M10.6 31.7a4 4 0 1 0 .1 0"/><path d="M37.4 31.7a4 4 0 1 0-.1 0"/>
+    </g>
+    <g fill="#e95420">
+      <circle cx="24" cy="8.5" r="2.2"/><circle cx="10.6" cy="31.7" r="2.2"/><circle cx="37.4" cy="31.7" r="2.2"/>
+    </g>
+  </svg>
+)}
+{name === "arch" && (
+  <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+    <circle cx="24" cy="24" r="23" fill="#111"/>
+    <path fill="#1793d1" d="M24.1 8.2 10.4 39.2h4.7l9-21.2 9 21.2h4.7L24.1 8.2Zm0 13.2-3.2 7.6h6.4l-3.2-7.6Z"/>
+  </svg>
+)}

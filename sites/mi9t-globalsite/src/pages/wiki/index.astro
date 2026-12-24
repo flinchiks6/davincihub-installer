@@ -1,0 +1,47 @@
+---
+import Base from "../../layouts/Base.astro";
+import { articles, articleText } from "../../data/wiki";
+import { href } from "../../lib/paths";
+const categories = [...new Set(articles.map((article) => article.category))];
+---
+
+<Base title="Wiki" description="Документация DavinciHUB: подготовка Mi 9T, установка Ubuntu и Arch, восстановление Android и известные ограничения." path="wiki/">
+  <section class="wrap page">
+    <header class="page-head" data-hero>
+      <p class="kicker">Wiki</p>
+      <h1>Документация</h1>
+      <p>Всё, что нужно до установки и после неё. Тексты собраны из README систем, без выдуманных характеристик.</p>
+    </header>
+    <label class="sr" for="wiki-search">Поиск по документации</label>
+    <input class="search" id="wiki-search" type="search" placeholder="Найти статью или команду" />
+    <div class="wiki-grid" id="wiki-results">
+      {articles.map((article) => (
+        <a class="wiki-card" href={href(`wiki/${article.slug}`)} data-search={articleText(article)}>
+          <small>{article.category}</small>
+          <h2>{article.title}</h2>
+          <p>{article.description}</p>
+        </a>
+      ))}
+    </div>
+    <p class="muted hidden" id="wiki-empty">Ничего не нашлось. Попробуйте другое слово.</p>
+    <nav class="panel" style="margin-top: 18px" aria-label="Разделы Wiki">
+      {categories.map((category) => <span class="meta" style="display:inline-block;margin:6px 12px 6px 0">{category}</span>)}
+    </nav>
+  </section>
+</Base>
+<style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
+<script>
+  const input = document.querySelector("#wiki-search") as HTMLInputElement | null;
+  const cards = [...document.querySelectorAll("[data-search]")] as HTMLElement[];
+  const empty = document.querySelector("#wiki-empty");
+  input?.addEventListener("input", () => {
+    const query = input.value.trim().toLowerCase();
+    let shown = 0;
+    cards.forEach((card) => {
+      const match = !query || (card.dataset.search || "").includes(query);
+      card.classList.toggle("hidden", !match);
+      if (match) shown += 1;
+    });
+    empty?.classList.toggle("hidden", shown !== 0);
+  });
+</script>

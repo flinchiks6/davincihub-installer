@@ -1,4 +1,71 @@
 ---
-import HomePage from "../components/HomePage.astro";
+import Base from "../layouts/Base.astro";
+import Logo from "../components/Logo.astro";
+import { systems, links } from "../data/site";
+import { asset, href } from "../lib/paths";
 ---
-<HomePage lang="en" />
+
+<Base title="DavinciHUB" description="Современная экосистема Linux-прошивок, установщик и документация для Xiaomi Mi 9T.">
+  <section class="wrap hero">
+    <div class="hero-copy" data-hero>
+      <p class="badge">Xiaomi Mi 9T · davinci</p>
+      <h1>Davinci<span>HUB</span></h1>
+      <p class="slogan">Твой Mi 9T. Твоя система. Твой выбор.</p>
+      <p class="lede">Современная экосистема Linux-прошивок, установщик и документация для Xiaomi Mi 9T.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={href("downloads")}>Начать установку →</a>
+        <a class="btn btn-ghost" href={href("wiki")}>Перейти к Wiki</a>
+      </div>
+    </div>
+    <div class="hero-visual" data-phone>
+      <span class="glow" aria-hidden="true"></span>
+      <span class="orbit" aria-hidden="true"></span>
+      <span class="spark one" aria-hidden="true"></span>
+      <span class="spark two" aria-hidden="true"></span>
+      <img src={asset("images/mi9t-hero.png")} alt="Xiaomi Mi 9T с выдвижной фронтальной камерой" width="900" height="630" />
+    </div>
+    <span class="horizon" aria-hidden="true"></span>
+  </section>
+
+  <section class="wrap section" aria-labelledby="systems-title">
+    <div class="section-label" data-reveal>
+      <h2 id="systems-title"><i aria-hidden="true"></i>Наши системы</h2>
+      <a class="quiet-link" href={href("firmware")}>Все прошивки →</a>
+    </div>
+    <div class="cards">
+      {systems.map((system) => (
+        <a class="card" href={href(`firmware/${system.slug}`)} data-reveal>
+          <div class="card-top">
+            <div class="identity">
+              <Logo name={system.logo} />
+              <div>
+                <h3>{system.name}</h3>
+                <span class="meta">{system.desktop} · {system.arch}</span>
+              </div>
+            </div>
+          </div>
+          <p>{system.summary}</p>
+          <div class="card-foot">
+            <span class="status"><i aria-hidden="true"></i>{system.statusLabel}</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+      ))}
+      <a class="card download-card" href={href("downloads")} data-reveal>
+        <div>
+          <h3>Загрузки</h3>
+          <p>Образы систем и DavinciHUB Installer.</p>
+          <div class="card-foot"><span class="quiet-link">Открыть раздел →</span></div>
+        </div>
+        <svg class="cube" viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="cube" x1="20" y1="10" x2="100" y2="110">
+              <stop stop-color="#efeaff"/><stop offset="1" stop-color="#7d6cff"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#cube)" d="M60 12 102 34v48L60 106 18 82V34L60 12Zm0 16L32 42.5 60 58l28-15.5L60 28Zm-24 22.5v27L60 92V65L36 50.5Zm48 0L60 65v27l24-14.5v-27Z"/>
+        </svg>
+      </a>
+    </div>
+  </section>
+</Base>

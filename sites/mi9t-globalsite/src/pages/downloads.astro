@@ -1,0 +1,48 @@
+---
+import Base from "../layouts/Base.astro";
+import Logo from "../components/Logo.astro";
+import { systems, links } from "../data/site";
+import { asset } from "../lib/paths";
+---
+
+<Base title="Загрузки" description="Образы Ubuntu-Davinci и Arch-Davinci, а также DavinciHUB Installer 2.0.0." path="downloads/">
+  <section class="wrap page downloads">
+    <header class="page-head" data-hero>
+      <p class="kicker">Загрузки</p>
+      <h1>Образы и установщик</h1>
+      <p>Только опубликованные релизы GitHub. Ссылки на промежуточные файлы сборки здесь не используются.</p>
+    </header>
+
+    <div class="release-list">
+      {systems.map((system) => (
+        <article class="release" data-reveal>
+          <Logo name={system.logo} size={52} />
+          <div>
+            <h3>{system.name}</h3>
+            <p>{system.version} · {system.date} · {system.size}</p>
+            <p class="muted">{system.archive}</p>
+          </div>
+          <div class="actions">
+            {system.zip && <a class="btn btn-primary" href={system.zip}>Скачать</a>}
+            {system.release && <a class="btn btn-ghost" href={system.release}>Релиз</a>}
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <article class="installer-spotlight" data-reveal>
+      <img src={asset("images/installer-logo.svg")} alt="" width="72" height="72" />
+      <div>
+        <p class="kicker">DavinciHUB Installer</p>
+        <h2>Установщик 2.0.0</h2>
+        <p>Windows и Linux. Ставит Ubuntu-Davinci и Arch-Davinci, сам скачивает архив и проверяет, что телефон — davinci.</p>
+        <p class="muted">Windows · 47,0 МБ · Linux · 46,5 МБ · 24 декабря 2026</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href={links.installerWin}>Windows</a>
+        <a class="btn btn-ghost" href={links.installerLinux}>Linux</a>
+        <a class="btn btn-ghost" href={links.installer}>GitHub</a>
+      </div>
+    </article>
+  </section>
+</Base>

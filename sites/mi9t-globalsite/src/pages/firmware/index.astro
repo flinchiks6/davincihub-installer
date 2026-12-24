@@ -1,0 +1,37 @@
+---
+import Base from "../../layouts/Base.astro";
+import Logo from "../../components/Logo.astro";
+import { systems, later } from "../../data/site";
+import { href } from "../../lib/paths";
+---
+
+<Base title="Прошивки" description="Linux-системы для Xiaomi Mi 9T: Ubuntu-Davinci и Arch-Davinci." path="firmware/">
+  <section class="wrap page">
+    <header class="page-head" data-hero>
+      <p class="kicker">Прошивки</p>
+      <h1>Системы для Mi 9T</h1>
+      <p>Две загружаемые системы. Остальные направления пока без образов: скачивать нечего и ссылок на них нет.</p>
+    </header>
+    <div class="cards">
+      {systems.map((system) => (
+        <a class="card" href={href(`firmware/${system.slug}`)} data-reveal>
+          <div class="identity">
+            <Logo name={system.logo} />
+            <div>
+              <h3>{system.name}</h3>
+              <span class="meta">{system.version} · {system.date}</span>
+            </div>
+          </div>
+          <p>{system.summary}</p>
+          <div class="card-foot"><span class="status"><i></i>{system.statusLabel}</span><span class="arrow">→</span></div>
+        </a>
+      ))}
+    </div>
+    <div class="panel" style="margin-top: 18px" data-reveal>
+      <span>Пока без образов</span>
+      {later.map((item) => (
+        <div class="later-row"><b>{item.name}</b><span>{item.note}</span></div>
+      ))}
+    </div>
+  </section>
+</Base>

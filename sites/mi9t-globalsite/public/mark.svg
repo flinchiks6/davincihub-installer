@@ -1,27 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Project Davinci">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <path d="M16 3.2 17.7 12.4 26.8 14.1 17.7 15.8 16 25 14.3 15.8 5.2 14.1 14.3 12.4 16 3.2Z" fill="url(#s)"/>
   <defs>
-    <linearGradient id="pd-g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3a2a22"/>
-      <stop offset="1" stop-color="#120c0a"/>
+    <linearGradient id="s" x1="8" y1="4" x2="24" y2="26">
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#b7b0ff"/>
     </linearGradient>
-    <linearGradient id="pd-b" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#e7b396"/>
-      <stop offset="1" stop-color="#5c3a2c"/>
-    </linearGradient>
-    <linearGradient id="pd-s" gradientUnits="userSpaceOnUse" x1="150" y1="80" x2="370" y2="430">
-      <stop offset="0" stop-color="#fff8f3"/>
-      <stop offset="1" stop-color="#e8926a"/>
-    </linearGradient>
-    <radialGradient id="pd-r" cx="0.5" cy="0.08" r="0.85">
-      <stop offset="0" stop-color="#ffb088" stop-opacity="0.34"/>
-      <stop offset="1" stop-color="#ffb088" stop-opacity="0"/>
-    </radialGradient>
   </defs>
-  <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#pd-g)"/>
-  <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#pd-r)"/>
-  <rect x="26" y="26" width="460" height="460" rx="114" fill="none" stroke="url(#pd-b)" stroke-width="4"/>
-  <path d="M214 126V106a18 18 0 0 1 18-18h48a18 18 0 0 1 18 18v20" fill="none" stroke="url(#pd-s)" stroke-width="18" stroke-linecap="round"/>
-  <rect x="172" y="130" width="168" height="258" rx="36" fill="none" stroke="url(#pd-s)" stroke-width="22"/>
-  <path d="M214 232h84M214 268h52" fill="none" stroke="url(#pd-s)" stroke-width="16" stroke-linecap="round"/>
-  <path d="M232 340h48" stroke="url(#pd-s)" stroke-width="18" stroke-linecap="round"/>
 </svg>
