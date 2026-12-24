@@ -1,7 +1,7 @@
 import base64, json, os, sys, glob, io, urllib.request
 from PIL import Image
 for f in sorted(glob.glob(sys.argv[1]+'/*.png')):
-    n=os.path.basename(f)[:-4]; b=io.BytesIO(); Image.open(f).convert('RGB').save(b,'WEBP',quality=60,method=6); s=base64.b64encode(b.getvalue()).decode()
+    n=os.path.basename(f)[:-4]; b=io.BytesIO(); Image.open(f).convert('RGB').save(b,'WEBP',quality=60,method=6,lossless='home' in n); s=base64.b64encode(b.getvalue()).decode()
     parts=[s[i:i+60000] for i in range(0,len(s),60000)]
     for i in range(0,len(parts),2):
         body={"name":f"shot-{n}-{i//2}","head_sha":os.environ['GITHUB_SHA'],"status":"completed","conclusion":"neutral","output":{"title":n,"summary":parts[i],"text":parts[i+1] if i+1<len(parts) else "-"}}
