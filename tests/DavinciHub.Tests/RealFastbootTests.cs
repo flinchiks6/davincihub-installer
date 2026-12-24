@@ -93,9 +93,12 @@ public sealed class RealFastbootTests(ITestOutputHelper output) : IAsyncLifetime
     {
         if (RealFirmware is null) return;
         _phone.Variables["max-download-size"] = "0x30000000";
-        var report = await _box.VerifyAsync(RealFirmware);
+        var profile = Sandbox.Catalog.Profiles.Single(p => p.Release.MatchesAsset(Path.GetFileName(RealFirmware)));
+        var report = await _box.VerifyAsync(RealFirmware, profile);
         Assert.True(report.IsValid, string.Join('\n', report.Checks));
-        var plan = InstallPlan.Create(Sandbox.Ubuntu, report);
+        // Only the origin may be uncertain here: the test does not ask GitHub.
+        Assert.All(report.Checks.Where(c => c.Id != "origin"), c => Assert.Equal(CheckStatus.Passed, c.Status));
+        var plan = InstallPlan.Create(profile, report);
         var result = await _box.Engine(_runner, RealToolsFactAttribute.Directory).RunAsync(plan, new InstallConfirmation(_phone.Serial, plan.Fingerprint), _box.Log, new Observer(), CancellationToken.None);
 
         output.WriteLine(_box.Log.ToText());

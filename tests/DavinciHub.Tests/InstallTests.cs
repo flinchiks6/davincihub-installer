@@ -141,9 +141,9 @@ public sealed class InstallTests : IDisposable
     [Fact]
     public async Task Locked_scenario_and_invalid_archive_have_no_plan()
     {
-        var arch = await _box.VerifyAsync(_box.Zip(), Sandbox.Arch);
+        var arch = await _box.VerifyAsync(_box.Zip(name: "Arch-Davinci-9.9.9.zip"), Sandbox.Arch);
         Assert.True(arch.IsValid);
-        Assert.Throws<InstallerException>(() => InstallPlan.Create(Sandbox.Arch, arch));
+        Assert.Throws<InstallerException>(() => InstallPlan.Create(Sandbox.Locked, arch));
         Assert.Throws<InstallerException>(() => InstallPlan.Create(Sandbox.Ubuntu, arch));
 
         var broken = await _box.VerifyAsync(_box.Zip(f => f.Files.Remove("esp.img"), "broken.zip"));

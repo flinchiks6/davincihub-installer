@@ -14,21 +14,26 @@ public class ProfileTests
         Assert.Equal(["ubuntu-davinci-gnome", "arch-davinci-kde"], Sandbox.Catalog.Profiles.Select(p => p.Id));
     }
 
-    [Fact]
-    public void Ubuntu_scenario_follows_the_official_script()
+    /// <summary>Both images are built from the same sources; their flash.py erases dtbo and writes three images.</summary>
+    [Theory]
+    [InlineData("ubuntu-davinci-gnome")]
+    [InlineData("arch-davinci-kde")]
+    public void Scenario_follows_the_official_script(string id)
     {
-        var steps = Sandbox.Ubuntu.Scenario.Steps.Select(s => $"{s.Action} {s.Partition} {s.Image}".Trim().ToLowerInvariant());
-        Assert.True(Sandbox.Ubuntu.Scenario.IsVerified);
-        Assert.Equal(["erase dtbo", "flash boot uboot.img", "flash cache esp.img", "flash userdata rootfs.img"], steps);
+        var scenario = Sandbox.Catalog.Profiles.Single(p => p.Id == id).Scenario;
+        Assert.True(scenario.IsVerified);
+        Assert.Equal(["erase dtbo", "flash boot uboot.img", "flash cache esp.img", "flash userdata rootfs.img"],
+            scenario.Steps.Select(s => $"{s.Action} {s.Partition} {s.Image}".Trim().ToLowerInvariant()));
+        Assert.EndsWith("/3c7f1c33cef24511f25cdcde338e4f7800cf60ea/scripts/flash/flash.py", scenario.Source);
     }
 
-    [Fact]
-    public void Arch_scenario_is_locked_with_a_reason()
-    {
-        Assert.False(Sandbox.Arch.Scenario.IsVerified);
-        Assert.NotNull(Sandbox.Arch.Scenario.LockReason);
-        Assert.Empty(Sandbox.Arch.Scenario.Steps);
-    }
+    [Theory]
+    [InlineData("Ubuntu-Davinci-GNOME-ubuntu-gnome-0.1.0.zip", "ubuntu-davinci-gnome")]
+    [InlineData("Arch-Davinci-0.1.0.zip", "arch-davinci-kde")]
+    [InlineData("Arch-Davinci-source-bundle.tar.gz", null)]
+    [InlineData("davinci-kernel.zip", null)]
+    public void Archive_name_identifies_the_distribution(string name, string? id) =>
+        Assert.Equal(id, Sandbox.Catalog.Profiles.SingleOrDefault(p => p.Release.MatchesAsset(name))?.Id);
 
     [Theory]
     [InlineData("\"partition\": \"boot\"", "\"partition\": \"persist\"")]

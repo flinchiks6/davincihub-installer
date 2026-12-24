@@ -28,7 +28,9 @@ echo "== version"
 echo "== self-check"
 report=$(run --self-check --online)
 echo "$report"
-grep -q "release: ubuntu-gnome-" <<<"$report" || { echo "The Ubuntu release was not found" >&2; exit 1; }
+for tag in ubuntu-gnome- arch-davinci-; do
+  grep -q "release: $tag" <<<"$report" || { echo "The $tag release was not found" >&2; exit 1; }
+done
 grep -Eq "fastboot: .*smoke.*platform-tools" <<<"$report" || { echo "The bundled fastboot is not used" >&2; exit 1; }
 
 echo "== window"
