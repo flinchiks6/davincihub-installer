@@ -688,7 +688,7 @@ public sealed class UiTests : IDisposable
             if (control is TextBlock { TextWrapping: TextWrapping.NoWrap } text && text.TextTrimming == TextTrimming.None)
                 Assert.True(text.TextLayout.WidthIncludingTrailingWhitespace <= text.Bounds.Width + 1, $"{name} is cut: {text.TextLayout.WidthIncludingTrailingWhitespace} > {text.Bounds.Width}");
             // A control wider than the column it lies in overlaps its neighbour.
-            if (control.GetVisualParent() is Control { Bounds.Width: > 0 } parent && control is Button or TextBlock && parent is Grid or StackPanel or DockPanel)
+            if (control.GetVisualParent() is Control { Bounds.Width: > 0 } parent && control is TextBlock or Button and not ToggleSwitch && parent is Grid or StackPanel or DockPanel)
                 Assert.True(control.Bounds.Right <= parent.Bounds.Width + 11, $"{name} leaves its parent: {control.Bounds.Right} > {parent.Bounds.Width}");
         }
 

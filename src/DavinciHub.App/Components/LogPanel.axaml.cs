@@ -1,21 +1,21 @@
 using System.Collections.Specialized;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using DavinciHub.App.ViewModels;
 
 namespace DavinciHub.App.Components;
 
+/// <summary>The live log of the session.</summary>
 public sealed partial class LogPanel : UserControl
 {
     private LogViewModel? _model;
     private bool _scrollQueued;
-    private bool _scrolling;
 
     public LogPanel()
     {
         InitializeComponent();
-        // The list follows new lines on its own; the page around it has to stay where the user left it.
-        AddHandler(RequestBringIntoViewEvent, (_, e) => e.Handled |= _scrolling);
+        Lines.AddHandler(ScrollViewer.ScrollChangedEvent, OnScrollChanged);
     }
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -27,7 +27,7 @@ public sealed partial class LogPanel : UserControl
         QueueScroll();
     }
 
-    protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
         if (_model is not null) _model.Lines.CollectionChanged -= OnLinesChanged;
@@ -43,18 +43,29 @@ public sealed partial class LogPanel : UserControl
         Dispatcher.UIThread.Post(() =>
         {
             _scrollQueued = false;
-            if (_model is { AutoScroll: true, Lines.Count: > 0 } model) ShowLine(model.Lines.Count - 1);
+            if (_model is { AutoScroll: true }) ScrollToEnd();
         }, DispatcherPriority.Background);
     }
 
-    private void ShowLine(int index)
+    /// <summary>The height of lines that were never shown is an estimate, so the end moves while it is being approached.</summary>
+    /// <remarks>ListBox.ScrollIntoView is not used: it also scrolls the page around the log and can leave a stray copy of the line behind.</remarks>
+    private void ScrollToEnd()
     {
-        _scrolling = true;
-        // The first pass places the new line by an estimated height; after a real layout its position is exact.
-        Lines.ScrollIntoView(index);
-        Lines.ItemsPanelRoot?.InvalidateMeasure();
-        Lines.UpdateLayout();
-        Lines.ScrollIntoView(index);
-        _scrolling = false;
+        if (Lines.Scroll is not ScrollViewer scroll) return;
+        for (var i = 0; i < 4; i++)
+        {
+            Lines.UpdateLayout();
+            if (IsAtEnd(scroll.Offset.Y, scroll.Extent.Height, scroll.Viewport.Height)) return;
+            scroll.ScrollToEnd();
+        }
+    }
+
+    private static bool IsAtEnd(double offset, double extent, double viewport) => offset >= extent - viewport - 1;
+
+    /// <summary>Stays at the end when lines wrap differently or the window changes its size.</summary>
+    private void OnScrollChanged(object? sender, ScrollChangedEventArgs e)
+    {
+        if (e.OffsetDelta.Y != 0 || (e.ExtentDelta.Y == 0 && e.ViewportDelta.Y == 0) || Lines.Scroll is not ScrollViewer scroll) return;
+        if (IsAtEnd(scroll.Offset.Y, scroll.Extent.Height - e.ExtentDelta.Y, scroll.Viewport.Height - e.ViewportDelta.Y)) QueueScroll();
     }
 }

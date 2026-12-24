@@ -208,7 +208,7 @@ public sealed class FakeFastboot : IProcessRunner
             return Result(options, 0);
         }
         if (Path.GetFileNameWithoutExtension(fileName) == "adb")
-            return arguments[0] == "devices" ? Result(options, 0, Android is null ? ["List of devices attached"] : ["List of devices attached", $"{Android}\tdevice product:davinci model:Mi_9T device:davinci"])
+            return arguments[0] == "devices" ? Result(options, 0, Android is null ? ["List of devices attached"] : ["List of devices attached", $"{Android}\tdevice"])
                 : Result(options, 0, "Android Debug Bridge version 1.0.41", "Version 37.0.3-14312041");
 
         if (arguments[0] != "-s")
