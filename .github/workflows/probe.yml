@@ -29,4 +29,4 @@ jobs:
       - if: always()
         run: python3 .github/scripts/report.py tests out.txt
       - if: always()
-        run: pip install -q --break-system-packages pillow; [ -d shots ] && python3 .github/scripts/shots.py shots
+        run: pip install -q --break-system-packages pillow; [ -d shots ] && LOSSLESS=^docs python3 .github/scripts/shots.py shots

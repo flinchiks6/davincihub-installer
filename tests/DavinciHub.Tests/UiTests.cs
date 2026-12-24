@@ -729,6 +729,43 @@ public sealed class UiTests : IDisposable
         await SnapAsync("details");
     }
 
+    /// <summary>Renders the pictures of docs/. It does nothing unless DAVINCIHUB_SCREENSHOTS names a directory.</summary>
+    [AvaloniaTheory]
+    [InlineData("ru")]
+    [InlineData("en")]
+    public async Task Pictures_for_the_readme(string language)
+    {
+        if (Environment.GetEnvironmentVariable("DAVINCIHUB_SCREENSHOTS") is not { Length: > 0 }) return;
+        Restart(language: language);
+        (_window.Width, _window.Height) = (1280, 1060);
+        _window.Show();
+        await UntilAsync(() => Model.Connection.IsGood && Model.Systems.All(d => d.Lookup is not null));
+        await SnapAsync($"docs-home-{language}");
+        Model.Settings.ThemeIndex = 1;
+        await SnapAsync($"docs-home-light-{language}");
+        Model.Settings.ThemeIndex = 0;
+
+        _window.Height = 820;
+        Model.Systems[1].InstallCommand.Execute(null);
+        await SnapAsync($"docs-version-{language}");
+        Model.UseZip(_box.Zip());
+        await UntilAsync(() => Model.CanStart && !Model.IsCheckingDevice);
+        await SnapAsync($"docs-check-{language}");
+        Open(Page.Diagnostics);
+        await Model.Diagnostics.RunAllCommand.ExecuteAsync(null);
+        await SnapAsync($"docs-diagnostics-{language}");
+        Open(Page.Check);
+        await UntilAsync(() => Model.CanStart && !Model.IsCheckingDevice);
+        Model.OpenConfirmCommand.Execute(null);
+        await SnapAsync($"docs-confirm-{language}");
+        _phone.Delay = TimeSpan.FromMilliseconds(250);
+        Model.IsRiskAccepted = true;
+        var installation = Model.ConfirmInstallCommand.ExecuteAsync(null);
+        await UntilAsync(() => Model.InstallFraction > 0.6);
+        await SnapAsync($"docs-install-{language}");
+        await installation;
+    }
+
     private async Task InstallAsync(string zip)
     {
         await UntilAsync(() => Model.Connection.IsGood);
