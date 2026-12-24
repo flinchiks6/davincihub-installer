@@ -448,7 +448,10 @@ public sealed class UiTests : IDisposable
 
         // The log follows its last line without moving the page, and its lines do not lie on each other.
         var log = _window.GetVisualDescendants().OfType<LogPanel>().Single(l => l.IsEffectivelyVisible);
-        Assert.Equal(0, log.FindAncestorOfType<ScrollViewer>()!.Offset.Y);
+        var page = log.FindAncestorOfType<ScrollViewer>()!;
+        Assert.Equal(0, page.Offset.Y);
+        page.ScrollToEnd();
+        await SnapAsync("en-diagnostics-log");
         var lines = log.GetVisualDescendants().OfType<ListBoxItem>().Where(i => i.IsVisible).OrderBy(i => i.Bounds.Y).ToArray();
         Assert.Same(Model.Log.Lines[^1], lines[^1].DataContext);
         Assert.All(lines.Zip(lines.Skip(1)), p => Assert.True(p.First.Bounds.Bottom <= p.Second.Bounds.Y + 0.5, $"{p.First.Bounds} {p.Second.Bounds}"));
