@@ -1,8 +1,22 @@
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
-@import "@fontsource/inter/700.css";
+@import "tailwindcss";
 @import "@fontsource/jetbrains-mono/500.css";
+
+@font-face {
+  font-family: "Geist";
+  src: url("../../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Geist", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-bg: #07060e;
+  --color-ink: #f5f7fb;
+  --color-muted: #a3abbd;
+  --color-purple: #9b8cff;
+}
 
 :root {
   color-scheme: dark;
@@ -18,7 +32,7 @@
   --warn: #e3b15a;
   --bad: #f09595;
   --shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
-  --sans: Inter, "Segoe UI", sans-serif;
+  --sans: "Geist", "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
   --header: 74px;
   --max: 1180px;
@@ -194,17 +208,25 @@ button, input { font: inherit; color: inherit; }
   background: rgba(255, 255, 255, 0.03);
   font-size: 0.92rem;
 }
-h1 {
+h1, .hero-title {
   margin: 0;
   font-size: clamp(3.4rem, 7vw, 6.3rem);
-  line-height: 0.9;
-  letter-spacing: -0.055em;
-  font-weight: 650;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  font-weight: 600;
 }
-h1 span {
-  background: linear-gradient(180deg, #ffffff 10%, #c9c2ff 48%, #8d7dff 100%);
+.title-word, .title-mark { display: inline-block; }
+.title-mark {
+  background: linear-gradient(180deg, #ffffff 8%, #d7d1ff 46%, #8d7dff 100%);
   -webkit-background-clip: text;
   background-clip: text;
+  color: transparent;
+}
+.title-mark [data-char] {
+  background: linear-gradient(180deg, #ffffff 8%, #d7d1ff 46%, #8d7dff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: transparent;
 }
 .slogan {
@@ -530,6 +552,9 @@ td.tone-bad, td.tone-ok, td.tone-partial, td.tone-unknown { white-space: nowrap;
 .wiki-card p { margin: 0; color: var(--muted); }
 .article h2 { margin: 28px 0 10px; font-size: 1.45rem; letter-spacing: -0.03em; }
 .article p { color: var(--muted); }
+.article ul, .article ol { margin: 12px 0; padding-left: 1.2rem; }
+.article ul { list-style: disc; }
+.article ol { list-style: decimal; }
 .article li { color: var(--muted); margin: 6px 0; }
 pre {
   position: relative;
@@ -586,3 +611,18 @@ pre {
   50% { transform: translateY(-10px); }
 }
 .reduce-motion .hero-visual img { animation: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(content),
+  ::view-transition-new(content) {
+    animation-duration: 0.32s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

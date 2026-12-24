@@ -1,4 +1,5 @@
 import { defineConfig } from "astro/config";
+import tailwindcss from "@tailwindcss/vite";
 
 // GitHub Pages serves this project site under /mi9t-globalsite.
 // SITE_BASE=/ is only for a local preview at the server root.
@@ -18,6 +19,7 @@ export default defineConfig({
     allowedHosts: true
   },
   vite: {
+    plugins: [tailwindcss()],
     server: {
       host: "0.0.0.0",
       allowedHosts: true

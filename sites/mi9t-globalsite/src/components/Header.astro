@@ -39,18 +39,30 @@ const items = [
   </nav>
 </header>
 <script>
-  const menu = document.querySelector(".menu-button");
-  const nav = document.querySelector(".mobile-nav");
-  menu?.addEventListener("click", () => {
-    const open = nav?.classList.toggle("open") ?? false;
-    menu.setAttribute("aria-expanded", String(open));
-  });
-  const apply = (theme: string) => document.documentElement.dataset.theme = theme;
-  document.querySelectorAll("[data-theme-value]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const theme = button.getAttribute("data-theme-value") || "dark";
-      localStorage.setItem("davincihub-theme", theme);
-      apply(theme);
+  const applyTheme = () => {
+    try {
+      const saved = localStorage.getItem("davincihub-theme");
+      if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    } catch {}
+  };
+  applyTheme();
+  document.addEventListener("astro:after-swap", applyTheme);
+  if (!document.documentElement.dataset.navBound) {
+    document.documentElement.dataset.navBound = "true";
+    document.addEventListener("click", (event) => {
+      const target = event.target as Element | null;
+      const theme = target?.closest("[data-theme-value]");
+      if (theme) {
+        const value = theme.getAttribute("data-theme-value") || "dark";
+        localStorage.setItem("davincihub-theme", value);
+        document.documentElement.dataset.theme = value;
+        return;
+      }
+      const menu = target?.closest(".menu-button");
+      if (!menu) return;
+      const nav = document.querySelector(".mobile-nav");
+      const open = nav?.classList.toggle("open") ?? false;
+      menu.setAttribute("aria-expanded", String(open));
     });
-  });
+  }
 </script>

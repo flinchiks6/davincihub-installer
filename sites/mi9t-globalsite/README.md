@@ -25,6 +25,8 @@ npm run build
 
 GitHub Pages публикует `dist/` из ветки `main`. Базовый путь — `/mi9t-globalsite/`.
 
+Визуальный слой: Tailwind CSS 4, шрифт Geist, переходы страниц Astro, набор заголовка через GSAP SplitText и плавный скролл Lenis только на главной.
+
 ## Независимость
 
 Независимый проект. Не связан с Xiaomi, Canonical и Arch Linux и ими не одобрен.
