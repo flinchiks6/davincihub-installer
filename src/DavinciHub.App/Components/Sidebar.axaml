@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DavinciHub.App.ViewModels"
+             xmlns:ui="using:DavinciHub.App.Components"
+             xmlns:c="using:DavinciHub.App.Controls"
+             xmlns:l="using:DavinciHub.App.Services"
+             x:Class="DavinciHub.App.Components.Sidebar"
+             x:DataType="vm:MainViewModel">
+  <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
+    <DockPanel Margin="14,20,14,14">
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="11" Margin="8,0,0,22">
+        <Image Source="/Assets/logo.png" Width="30" Height="30" RenderOptions.BitmapInterpolationMode="HighQuality" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Classes="heading" Text="DavinciHUB" LineHeight="18" />
+          <TextBlock Classes="small muted" Text="Installer" LineHeight="15" />
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel DockPanel.Dock="Bottom" Spacing="10">
+        <!-- The way back to an installation that has been left for another page -->
+        <Button Classes="choice" Command="{Binding ContinueSessionCommand}" IsVisible="{Binding IsSessionElsewhere}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="12,10">
+            <StackPanel>
+              <TextBlock Classes="small strong" Text="{Binding SelectedSystem.Name, FallbackValue=''}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Classes="small secondary" Text="{Binding SessionText}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <c:Icon Grid.Column="1" Classes="accent" Kind="arrow-right" Size="16" />
+          </Grid>
+        </Button>
+
+        <StackPanel Orientation="Horizontal" Spacing="9" Margin="10,0,0,0">
+          <Border Classes="dot" Classes.success="{Binding Connection.IsGood}" Classes.warning="{Binding Connection.IsAttention}" />
+          <TextBlock Classes="small secondary" Text="{Binding Connection.Short}" MaxWidth="180" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <Border Classes="rule" />
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Classes="ghost" Padding="7" VerticalAlignment="Center" Command="{Binding OpenRepositoryCommand}"
+                  ToolTip.Tip="{l:T Ru='Исходный код на GitHub', En='Source code on GitHub'}" AutomationProperties.Name="GitHub">
+            <c:Icon Data="{x:Static c:IconData.GitHub}" Size="17" />
+          </Button>
+          <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+            <TextBlock Classes="small secondary" Text="{Binding VersionText}" />
+            <TextBlock Classes="small muted" Text="Made for Mi 9T" />
+          </StackPanel>
+        </DockPanel>
+      </StackPanel>
+
+      <ItemsControl ItemsSource="{Binding Navigation}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><StackPanel Spacing="3" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:NavItemViewModel">
+            <Button Classes="nav" Classes.active="{Binding IsActive}" IsEnabled="{Binding IsEnabled}"
+                    Command="{Binding $parent[ui:Sidebar].((vm:MainViewModel)DataContext).NavigateCommand}" CommandParameter="{Binding}">
+              <StackPanel Orientation="Horizontal" Spacing="11">
+                <c:Icon Kind="{Binding Icon}" Size="18" />
+                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DockPanel>
+  </Border>
+</UserControl>

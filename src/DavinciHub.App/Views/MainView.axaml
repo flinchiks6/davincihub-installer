@@ -2,80 +2,47 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:DavinciHub.App.ViewModels"
              xmlns:v="using:DavinciHub.App.Views"
+             xmlns:ui="using:DavinciHub.App.Components"
              xmlns:c="using:DavinciHub.App.Controls"
              xmlns:l="using:DavinciHub.App.Services"
              x:Class="DavinciHub.App.Views.MainView"
              x:DataType="vm:MainViewModel">
   <UserControl.DataTemplates>
     <DataTemplate DataType="vm:HomePageViewModel"><v:HomeView DataContext="{Binding Main}" /></DataTemplate>
-    <DataTemplate DataType="vm:DistroPageViewModel"><v:DistroView DataContext="{Binding Main}" /></DataTemplate>
-    <DataTemplate DataType="vm:VerifyPageViewModel"><v:VerifyView DataContext="{Binding Main}" /></DataTemplate>
+    <DataTemplate DataType="vm:SystemsPageViewModel"><v:SystemsView DataContext="{Binding Main}" /></DataTemplate>
+    <DataTemplate DataType="vm:DiagnosticsPageViewModel"><v:DiagnosticsView DataContext="{Binding Main}" /></DataTemplate>
+    <DataTemplate DataType="vm:SettingsPageViewModel"><v:SettingsView DataContext="{Binding Main.Settings}" /></DataTemplate>
+    <DataTemplate DataType="vm:AboutPageViewModel"><v:AboutView DataContext="{Binding Main}" /></DataTemplate>
+    <DataTemplate DataType="vm:VersionPageViewModel"><v:VersionView DataContext="{Binding Main}" /></DataTemplate>
+    <DataTemplate DataType="vm:DevicePageViewModel"><v:DeviceView DataContext="{Binding Main}" /></DataTemplate>
+    <DataTemplate DataType="vm:CheckPageViewModel"><v:CheckView DataContext="{Binding Main}" /></DataTemplate>
+    <DataTemplate DataType="vm:ConfirmPageViewModel"><v:ConfirmView DataContext="{Binding Main}" /></DataTemplate>
     <DataTemplate DataType="vm:InstallPageViewModel"><v:InstallView DataContext="{Binding Main}" /></DataTemplate>
     <DataTemplate DataType="vm:CompletePageViewModel"><v:CompleteView DataContext="{Binding Main}" /></DataTemplate>
   </UserControl.DataTemplates>
 
   <Panel>
-    <Grid ColumnDefinitions="216,*">
-      <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
-        <DockPanel Margin="12,18,12,12">
-          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="8,0,0,20">
-            <Image Source="/Assets/logo.png" Width="26" Height="26" RenderOptions.BitmapInterpolationMode="HighQuality" />
-            <TextBlock Classes="strong" Text="DavinciHUB" FontSize="14" VerticalAlignment="Center" />
-          </StackPanel>
-
-          <StackPanel DockPanel.Dock="Bottom" Spacing="8">
-            <StackPanel Orientation="Horizontal" Spacing="9" Margin="10,0,0,4">
-              <Border Classes="dot" Classes.success="{Binding Connection.IsGood}" Classes.warning="{Binding Connection.IsAttention}" />
-              <TextBlock Classes="small secondary" Text="{Binding Connection.Short}" MaxWidth="160" TextTrimming="CharacterEllipsis" />
-            </StackPanel>
-            <Border Height="1" Background="{DynamicResource LineBrush}" />
-            <DockPanel>
-              <TextBlock DockPanel.Dock="Right" Classes="small muted" Text="{Binding VersionText}" VerticalAlignment="Center" Margin="0,0,8,0" />
-              <Button Classes="ghost" Command="{Binding ToggleLanguageCommand}" HorizontalAlignment="Left">
-                <StackPanel Orientation="Horizontal" Spacing="7">
-                  <c:Icon Kind="languages" Size="15" />
-                  <TextBlock Classes="small" Text="{Binding OtherLanguage}" />
-                </StackPanel>
-              </Button>
-            </DockPanel>
-          </StackPanel>
-
-          <ItemsControl ItemsSource="{Binding Navigation}">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate><StackPanel Spacing="2" /></ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate DataType="vm:NavItemViewModel">
-                <Button Classes="nav" Classes.active="{Binding IsActive}" IsEnabled="{Binding IsEnabled}"
-                        Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).NavigateCommand}" CommandParameter="{Binding}">
-                  <StackPanel Orientation="Horizontal" Spacing="10">
-                    <c:Icon Kind="{Binding Icon}" Size="17" />
-                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
-                  </StackPanel>
-                </Button>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </DockPanel>
-      </Border>
-
-      <TransitioningContentControl Grid.Column="1" Content="{Binding CurrentPage}">
-        <TransitioningContentControl.PageTransition>
-          <CrossFade Duration="0:0:0.16" />
-        </TransitioningContentControl.PageTransition>
-      </TransitioningContentControl>
+    <Border Background="{DynamicResource AmbientBrush}" IsHitTestVisible="False" />
+    <Grid ColumnDefinitions="236,*">
+      <ui:Sidebar />
+      <DockPanel Grid.Column="1">
+        <Border DockPanel.Dock="Top" Padding="20,16,20,0" IsVisible="{Binding IsSetup}">
+          <ui:StepBar MaxWidth="980" />
+        </Border>
+        <TransitioningContentControl Content="{Binding CurrentPage}">
+          <TransitioningContentControl.PageTransition><c:PageFade /></TransitioningContentControl.PageTransition>
+        </TransitioningContentControl>
+      </DockPanel>
     </Grid>
 
     <!-- Drop hint -->
     <Border IsVisible="{Binding IsDropTarget}" Background="{DynamicResource ScrimBrush}" IsHitTestVisible="False">
-      <Border Classes="card" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="36,28" BorderBrush="{DynamicResource TextSecondaryBrush}">
-        <StackPanel Spacing="12">
-          <c:Icon Kind="file-archive" Size="30" HorizontalAlignment="Center" />
+      <Border Classes="card" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="40,32" BorderBrush="{DynamicResource AccentLineBrush}" BoxShadow="{DynamicResource RaisedShadow}">
+        <StackPanel Spacing="14">
+          <Border Classes="tile accent" HorizontalAlignment="Center"><c:Icon Classes="accent" Kind="file-archive" Size="22" /></Border>
           <TextBlock Classes="heading" Text="{l:T Ru='Отпустите ZIP, чтобы проверить его', En='Drop the ZIP to verify it'}" />
         </StackPanel>
       </Border>
     </Border>
-
-    <v:ConfirmView IsVisible="{Binding IsConfirming}" />
   </Panel>
 </UserControl>

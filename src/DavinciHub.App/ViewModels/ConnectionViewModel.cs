@@ -8,7 +8,9 @@ namespace DavinciHub.App.ViewModels;
 public sealed partial class ConnectionViewModel(PlatformAdapter adapter) : ObservableObject
 {
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Title), nameof(Short), nameof(Detail), nameof(IsGood), nameof(IsAttention), nameof(IsIdle), nameof(CanRebootToFastboot), nameof(NeedsTools))]
+    [NotifyPropertyChangedFor(nameof(Title), nameof(Short), nameof(Detail), nameof(IsGood), nameof(IsAttention), nameof(IsIdle), nameof(CanRebootToFastboot), nameof(NeedsTools),
+        nameof(DeviceName), nameof(DeviceSubtitle), nameof(Model), nameof(Codename), nameof(Architecture), nameof(Serial), nameof(Link), nameof(Mode), nameof(Bootloader),
+        nameof(IsUnlocked), nameof(IsLocked), nameof(Readiness), nameof(Hint))]
     private ConnectionState _state = new(ConnectionKind.Searching);
 
     private bool IsDavinci => State.Product is "davinci";
@@ -18,6 +20,61 @@ public sealed partial class ConnectionViewModel(PlatformAdapter adapter) : Obser
     public bool IsAttention => !IsGood && !IsIdle;
     public bool CanRebootToFastboot => State.Kind == ConnectionKind.Android;
     public bool NeedsTools => State.Kind == ConnectionKind.ToolsMissing;
+
+    private bool HasPhone => State.Kind is ConnectionKind.Fastboot or ConnectionKind.Android or ConnectionKind.AndroidUnauthorized or ConnectionKind.FastbootNoPermissions;
+
+    /// <summary>The phone this application is made for, unless another one is connected.</summary>
+    public string DeviceName => State.Product is not null && !IsDavinci ? Loc.T("Другое устройство", "Another device") : "Xiaomi Mi 9T";
+    public string DeviceSubtitle => State.Product ?? "davinci";
+
+    // What was actually read from the connected phone. A dash means that it is unknown, never a guess.
+    public string Model => IsDavinci ? "Xiaomi Mi 9T" : State.Product is not null ? Loc.T("Не поддерживается", "Not supported") : Unknown;
+    public string Codename => State.Product ?? Unknown;
+    public string Architecture => IsDavinci ? "ARM64" : Unknown;
+    public string Serial => State.Serial ?? Unknown;
+    private static string Unknown => "—";
+
+    public string Link => State.Kind switch
+    {
+        ConnectionKind.Searching => Loc.T("Поиск…", "Searching…"),
+        ConnectionKind.NotConnected => Loc.T("Не подключён", "Not connected"),
+        ConnectionKind.ToolsMissing or ConnectionKind.Error => Loc.T("Неизвестно", "Unknown"),
+        ConnectionKind.FastbootNoPermissions => Loc.T("USB, нет доступа", "USB, no access"),
+        ConnectionKind.MultipleDevices => Loc.T("Несколько устройств", "Several devices"),
+        _ => "USB"
+    };
+
+    public string Mode => State.Kind switch
+    {
+        ConnectionKind.Fastboot or ConnectionKind.FastbootNoPermissions => "Fastboot",
+        ConnectionKind.Android or ConnectionKind.AndroidUnauthorized => "Android",
+        _ => Unknown
+    };
+
+    public bool IsUnlocked => State.Unlocked == true;
+    public bool IsLocked => State.Unlocked == false;
+
+    public string Bootloader => State.Unlocked switch
+    {
+        true => Loc.T("Разблокирован", "Unlocked"),
+        false => Loc.T("Заблокирован", "Locked"),
+        _ => HasPhone ? Loc.T("Виден в Fastboot", "Shown in Fastboot") : Unknown
+    };
+
+    public string Readiness => State.Kind switch
+    {
+        _ when IsGood => Loc.T("Готов к установке", "Ready to install"),
+        ConnectionKind.Searching => Loc.T("Поиск телефона", "Looking for a phone"),
+        ConnectionKind.NotConnected => Loc.T("Ожидает подключения", "Waiting for a phone"),
+        ConnectionKind.Fastboot when !IsDavinci => Loc.T("Не поддерживается", "Not supported"),
+        ConnectionKind.Fastboot => Loc.T("Нужна разблокировка", "Unlock required"),
+        ConnectionKind.Android => Loc.T("Нужен Fastboot", "Fastboot required"),
+        ConnectionKind.AndroidUnauthorized => Loc.T("Нужно разрешение", "Permission required"),
+        ConnectionKind.FastbootNoPermissions => Loc.T("Нет доступа к USB", "No USB access"),
+        ConnectionKind.MultipleDevices => Loc.T("Оставьте один телефон", "Leave one phone"),
+        ConnectionKind.ToolsMissing => Loc.T("Нужен fastboot", "fastboot required"),
+        _ => Loc.T("Ошибка fastboot", "fastboot error")
+    };
 
     public string Short => State.Kind switch
     {
@@ -31,6 +88,9 @@ public sealed partial class ConnectionViewModel(PlatformAdapter adapter) : Obser
         ConnectionKind.AndroidUnauthorized => Loc.T("Android · нет разрешения", "Android · not authorised"),
         _ => Loc.T("Ошибка fastboot", "fastboot error")
     };
+
+    /// <summary>One line for the status card: what to do next, or what is connected.</summary>
+    public string Hint => Detail.Length > 0 ? Detail : Title;
 
     public string Title => State.Kind switch
     {

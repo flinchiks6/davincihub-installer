@@ -3,17 +3,23 @@ namespace DavinciHub.Core.Infrastructure;
 /// <summary>Locations the application writes to. Nothing outside these directories is ever modified.</summary>
 public sealed class AppPaths
 {
+    private readonly string _downloads;
+
     public AppPaths(string dataDirectory, string downloadDirectory)
     {
         Data = dataDirectory;
-        Downloads = downloadDirectory;
+        _downloads = downloadDirectory;
     }
 
     public string Data { get; }
-    public string Downloads { get; }
+
+    /// <summary>A folder chosen by the user for archives and temporary images, which take gigabytes. Null means the default locations.</summary>
+    public string? WorkingDirectory { get; set; }
+
+    public string Downloads => WorkingDirectory ?? _downloads;
     public string Logs => Path.Combine(Data, "logs");
     public string Cache => Path.Combine(Data, "cache");
-    public string Work => Path.Combine(Data, "work");
+    public string Work => WorkingDirectory is null ? Path.Combine(Data, "work") : Path.Combine(WorkingDirectory, "davincihub-work");
     public string SettingsFile => Path.Combine(Data, "settings.json");
     public string InstallLock => Path.Combine(Data, "install.lock");
 

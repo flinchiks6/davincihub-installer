@@ -10,5 +10,6 @@ public interface IDialogService
     Task<string?> SaveTextAsync(string suggestedName, string text);
     Task CopyAsync(string text);
     Task OpenFileAsync(string path);
+    Task OpenDirectoryAsync(string path);
     Task OpenUrlAsync(Uri url);
 }

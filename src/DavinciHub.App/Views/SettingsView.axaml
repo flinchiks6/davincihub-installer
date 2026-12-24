@@ -1,0 +1,172 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DavinciHub.App.ViewModels"
+             xmlns:c="using:DavinciHub.App.Controls"
+             xmlns:l="using:DavinciHub.App.Services"
+             x:Class="DavinciHub.App.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel MaxWidth="860" Margin="32,32,32,32" Spacing="24">
+      <TextBlock Classes="title" Text="{l:T Ru='Настройки', En='Settings'}" />
+
+      <StackPanel Spacing="10">
+        <TextBlock Classes="heading" Text="{l:T Ru='Внешний вид', En='Appearance'}" />
+        <Border Classes="card" Padding="20,6">
+          <StackPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20" Margin="0,13">
+              <StackPanel VerticalAlignment="Center" Spacing="1">
+                <TextBlock Classes="strong" Text="{l:T Ru='Тема', En='Theme'}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <ListBox Classes="segments" SelectedIndex="{Binding ThemeIndex}">
+                  <ListBoxItem>
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <c:Icon Kind="moon" Size="14" /><TextBlock Text="{l:T Ru='Тёмная', En='Dark'}" />
+                    </StackPanel>
+                  </ListBoxItem>
+                  <ListBoxItem>
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <c:Icon Kind="sun" Size="14" /><TextBlock Text="{l:T Ru='Светлая', En='Light'}" />
+                    </StackPanel>
+                  </ListBoxItem>
+                  <ListBoxItem>
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <c:Icon Kind="monitor" Size="14" /><TextBlock Text="{l:T Ru='Как в системе', En='System'}" />
+                    </StackPanel>
+                  </ListBoxItem>
+                </ListBox>
+              </StackPanel>
+            </Grid>
+            <Border Classes="rule" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20" Margin="0,13">
+              <StackPanel VerticalAlignment="Center" Spacing="1">
+                <TextBlock Classes="strong" Text="{l:T Ru='Язык', En='Language'}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <ListBox Classes="segments" SelectedIndex="{Binding LanguageIndex}" IsEnabled="{Binding CanChangeLanguage}">
+                  <ListBoxItem>
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <TextBlock Text="Русский" />
+                    </StackPanel>
+                  </ListBoxItem>
+                  <ListBoxItem>
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <TextBlock Text="English" />
+                    </StackPanel>
+                  </ListBoxItem>
+                </ListBox>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Spacing="10">
+        <TextBlock Classes="heading" Text="{l:T Ru='Файлы', En='Files'}" />
+        <Border Classes="card" Padding="20,6">
+          <StackPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20" Margin="0,13">
+              <StackPanel VerticalAlignment="Center" Spacing="1">
+                <TextBlock Classes="strong" Text="{l:T Ru='Рабочая папка', En='Working directory'}" TextWrapping="Wrap" />
+                <TextBlock Classes="small secondary" Text="{Binding DownloadsPath}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button Classes="ghost" Command="{Binding OpenFolderCommand}" Content="{l:T Ru='Открыть', En='Open'}" />
+                <Button Classes="secondary" Command="{Binding ResetFolderCommand}" IsVisible="{Binding HasCustomFolder}" Content="{l:T Ru='Сбросить', En='Reset'}" />
+                <Button Classes="secondary" Command="{Binding PickFolderCommand}" Content="{l:T Ru='Изменить', En='Change'}" />
+              </StackPanel>
+            </Grid>
+            <Border Classes="rule" />
+            <StackPanel Margin="0,-6,0,13" Spacing="2">
+              <TextBlock Classes="small muted" TextWrapping="Wrap"><Run Text="{l:T Ru='Сюда скачиваются архивы и временно распаковываются образы. ', En='Archives are downloaded and images are temporarily extracted here. '}" /><Run Text="{Binding FreeSpace, Mode=OneWay}" /></TextBlock>
+              <TextBlock Classes="small error" Text="{Binding FolderError}" TextWrapping="Wrap" IsVisible="{Binding HasFolderError}" />
+            </StackPanel>
+            <Border Classes="rule" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20" Margin="0,13">
+              <StackPanel VerticalAlignment="Center" Spacing="1">
+                <TextBlock Classes="strong" Text="{l:T Ru='Android Platform Tools', En='Android Platform Tools'}" TextWrapping="Wrap" />
+                <TextBlock Classes="small secondary" Classes.error="{Binding !HasTools}" Text="{Binding ToolsPath}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button Classes="secondary" Command="{Binding ResetToolsCommand}" IsVisible="{Binding HasCustomTools}" Content="{l:T Ru='Сбросить', En='Reset'}" />
+                <Button Classes="secondary" Command="{Binding PickToolsCommand}" Content="{l:T Ru='Изменить', En='Change'}" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Spacing="10">
+        <TextBlock Classes="heading" Text="{l:T Ru='Журнал', En='Log'}" />
+        <Border Classes="card" Padding="20,6">
+          <StackPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20" Margin="0,13">
+              <StackPanel VerticalAlignment="Center" Spacing="1">
+                <TextBlock Classes="strong" Text="{l:T Ru='Сохранять журналы', En='Save logs'}" TextWrapping="Wrap" />
+                <TextBlock Classes="small secondary" Text="{l:T Ru='Каждый сеанс записывается в отдельный файл', En='Every session is written to a file of its own'}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <ToggleSwitch IsChecked="{Binding SaveLogs}" AutomationProperties.Name="{l:T Ru='Сохранять журналы', En='Save logs'}" />
+              </StackPanel>
+            </Grid>
+            <Border Classes="rule" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20" Margin="0,13">
+              <StackPanel VerticalAlignment="Center" Spacing="1">
+                <TextBlock Classes="strong" Text="{l:T Ru='Подробный журнал', En='Detailed log'}" TextWrapping="Wrap" />
+                <TextBlock Classes="small secondary" Text="{l:T Ru='Показывать на экране каждый запрос к телефону. В файл подробности пишутся всегда', En='Show every request to the phone on screen. The file always contains the details'}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <ToggleSwitch IsChecked="{Binding DetailedLog}" AutomationProperties.Name="{l:T Ru='Подробный журнал', En='Detailed log'}" />
+              </StackPanel>
+            </Grid>
+            <Border Classes="rule" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20" Margin="0,13">
+              <StackPanel VerticalAlignment="Center" Spacing="1">
+                <TextBlock Classes="strong" Text="{l:T Ru='Файлы журналов', En='Log files'}" TextWrapping="Wrap" />
+                <TextBlock Classes="small secondary" Text="{Binding LogsSummary}" ToolTip.Tip="{Binding LogsPath}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button Classes="ghost" Command="{Binding OpenLogsCommand}" Content="{l:T Ru='Открыть папку', En='Open folder'}" />
+                <Button Classes="secondary" Command="{Binding ClearLogsCommand}" Content="{l:T Ru='Удалить старые', En='Delete old'}" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Spacing="10">
+        <TextBlock Classes="heading" Text="{l:T Ru='Обновления', En='Updates'}" />
+        <Border Classes="card" Padding="20,6">
+          <StackPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20" Margin="0,13">
+              <StackPanel VerticalAlignment="Center" Spacing="1">
+                <TextBlock Classes="strong"><Run Text="DavinciHUB Installer " /><Run Text="{Binding Version, Mode=OneWay}" /></TextBlock>
+                <TextBlock Classes="small secondary" Classes.success="{Binding IsUpToDate}" Classes.accent="{Binding IsUpdateAvailable}" Classes.warning="{Binding HasUpdateProblem}" Text="{Binding UpdateText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button Classes="primary" Command="{Binding OpenUpdateCommand}" IsVisible="{Binding IsUpdateAvailable}" Content="{l:T Ru='Открыть страницу', En='Open the page'}" />
+                <Button Classes="secondary" Command="{Binding CheckForUpdatesCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <c:Icon Kind="refresh-cw" Size="15" Classes.spin="{Binding IsCheckingForUpdates}" />
+                    <TextBlock Text="{l:T Ru='Проверить', En='Check'}" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Grid>
+            <Border Classes="rule" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20" Margin="0,13">
+              <StackPanel VerticalAlignment="Center" Spacing="1">
+                <TextBlock Classes="strong" Text="{l:T Ru='Проверять при запуске', En='Check on startup'}" TextWrapping="Wrap" />
+                <TextBlock Classes="small secondary" Text="{l:T Ru='Программа только сообщает о новой версии и ничего не скачивает сама', En='The application only reports a new version and downloads nothing by itself'}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <ToggleSwitch IsChecked="{Binding AutoCheckForUpdates}" AutomationProperties.Name="{l:T Ru='Проверять обновления при запуске', En='Check for updates on startup'}" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

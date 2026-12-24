@@ -1,0 +1,119 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DavinciHub.App.ViewModels"
+             xmlns:c="using:DavinciHub.App.Controls"
+             xmlns:l="using:DavinciHub.App.Services"
+             x:Class="DavinciHub.App.Components.SystemDetails"
+             x:DataType="vm:SystemViewModel">
+  <StackPanel Spacing="16">
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+      <Border Classes="tile" Width="52" Height="52" Background="{Binding Tint}"><c:Icon Data="{Binding IconPath}" Foreground="{Binding Accent}" Size="27" /></Border>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+        <TextBlock Classes="title" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Classes="secondary" Text="{Binding Kind}" />
+      </StackPanel>
+      <Button Grid.Column="2" Classes="ghost" Command="{Binding OpenRepositoryCommand}" VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="7">
+          <c:Icon Data="{x:Static c:IconData.GitHub}" Size="15" />
+          <TextBlock Text="{l:T Ru='Страница релиза', En='Release page'}" />
+        </StackPanel>
+      </Button>
+    </Grid>
+
+    <Border Classes="banner" IsVisible="{Binding IsLocked}">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
+        <c:Icon Classes="warning" Kind="lock" Size="16" VerticalAlignment="Top" Margin="0,2,0,0" />
+        <TextBlock Grid.Column="1" Text="{Binding LockReason}" TextWrapping="Wrap" />
+      </Grid>
+    </Border>
+
+    <c:SplitPanel Breakpoint="720" SideWidth="312">
+      <StackPanel Spacing="16">
+        <Border Classes="card">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="heading" Text="{l:T Ru='Доступные версии', En='Available versions'}" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="ghost" Command="{Binding RefreshCommand}" Margin="0,-4,-8,-4"
+                      ToolTip.Tip="{l:T Ru='Обновить список с GitHub', En='Read the list from GitHub again'}">
+                <c:Icon Kind="refresh-cw" Size="15" Classes.spin="{Binding IsLoading}" />
+              </Button>
+            </Grid>
+            <ListBox Classes="choices" ItemsSource="{Binding Versions}" SelectedItem="{Binding SelectedVersion}" IsEnabled="{Binding CanChooseVersion}" IsVisible="{Binding HasRelease}">
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="vm:ReleaseViewModel">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="9">
+                        <TextBlock Classes="strong" Text="{Binding Version}" />
+                        <Border Classes="pill accent" Padding="8,0" IsVisible="{Binding IsLatest}">
+                          <TextBlock Classes="small accent" Text="{l:T Ru='Новейшая', En='Latest'}" />
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Classes="small muted" Text="{Binding FileName}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                      <TextBlock Classes="small" Text="{Binding Size}" HorizontalAlignment="Right" />
+                      <TextBlock Classes="small muted" Text="{Binding Date}" HorizontalAlignment="Right" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Classes="secondary" Text="{Binding ReleaseMessage}" TextWrapping="Wrap" IsVisible="{Binding HasReleaseMessage}" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding HasRelease}">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="heading" Text="{l:T Ru='Описание релиза', En='Release notes'}" />
+            <SelectableTextBlock Text="{Binding ReleaseNotes}" TextWrapping="Wrap" FontSize="13" LineHeight="20" Foreground="{DynamicResource TextSecondaryBrush}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Spacing="16">
+        <Border Classes="card">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="heading" Text="{l:T Ru='О системе', En='About this system'}" />
+            <TextBlock Classes="secondary" Text="{Binding Description}" TextWrapping="Wrap" />
+            <Border Classes="rule" Margin="0,4" />
+          <Grid ColumnDefinitions="96,*" ColumnSpacing="10">
+            <TextBlock Classes="small muted" Text="{l:T Ru='Семейство', En='Family'}" />
+            <TextBlock Grid.Column="1" Classes="small" Text="{Binding FamilyName}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="96,*" ColumnSpacing="10">
+            <TextBlock Classes="small muted" Text="{l:T Ru='Основа', En='Based on'}" />
+            <TextBlock Grid.Column="1" Classes="small" Text="{Binding BaseSystem}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="96,*" ColumnSpacing="10">
+            <TextBlock Classes="small muted" Text="{l:T Ru='Оболочка', En='Desktop'}" />
+            <TextBlock Grid.Column="1" Classes="small" Text="{Binding Desktop}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="96,*" ColumnSpacing="10">
+            <TextBlock Classes="small muted" Text="{l:T Ru='Архитектура', En='Architecture'}" />
+            <TextBlock Grid.Column="1" Classes="small" Text="{Binding Profile.Architecture}" TextWrapping="Wrap" />
+          </Grid>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" IsVisible="{Binding HasNotes}">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="heading" Text="{l:T Ru='Особенности', En='Good to know'}" />
+            <ItemsControl ItemsSource="{Binding Notes}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <c:Icon Classes="muted" Kind="info" Size="14" VerticalAlignment="Top" Margin="0,2,0,0" />
+                    <TextBlock Grid.Column="1" Classes="small secondary" Text="{Binding}" TextWrapping="Wrap" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </c:SplitPanel>
+  </StackPanel>
+</UserControl>

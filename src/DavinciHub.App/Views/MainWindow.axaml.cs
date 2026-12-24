@@ -18,6 +18,7 @@ public sealed partial class MainWindow : Window
     public MainWindow(AppServices services, IDialogService? dialogs = null) : this()
     {
         _services = services;
+        ThemeService.Apply(ThemeService.Parse(services.Settings.Theme));
         var model = new MainViewModel(services, dialogs ?? new WindowDialogService(() => this));
         // Translated texts are read when a view is created, so a language change creates the views again.
         model.LanguageChanged += () => Content = new MainView();

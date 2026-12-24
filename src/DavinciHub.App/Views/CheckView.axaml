@@ -1,0 +1,93 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DavinciHub.App.ViewModels"
+             xmlns:ui="using:DavinciHub.App.Components"
+             xmlns:c="using:DavinciHub.App.Controls"
+             xmlns:l="using:DavinciHub.App.Services"
+             x:Class="DavinciHub.App.Views.CheckView"
+             x:DataType="vm:MainViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Classes="footer">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+        <Button Classes="ghost" Command="{Binding BackCommand}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-10,0,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <c:Icon Kind="arrow-left" Size="16" />
+            <TextBlock Text="{l:T Ru='Назад', En='Back'}" />
+          </StackPanel>
+        </Button>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="9" VerticalAlignment="Center" IsVisible="{Binding IsLocked}">
+          <c:Icon Classes="warning" Kind="lock" Size="16" />
+          <TextBlock Classes="small secondary" Text="{Binding LockReason}" TextWrapping="Wrap" MaxWidth="480" />
+        </StackPanel>
+        <Button Classes="primary" Command="{Binding OpenConfirmCommand}" Grid.Column="2">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{l:T Ru='План установки', En='Installation plan'}" />
+              <c:Icon Kind="arrow-right" Size="16" />
+            </StackPanel>
+          </Button>
+      </Grid>
+    </Border>
+
+    <Grid RowDefinitions="Auto,3*,2*" RowSpacing="14" Margin="32,20,32,20">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="title" Text="{l:T Ru='Проверка совместимости', En='Compatibility check'}" />
+          <TextBlock Classes="secondary" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ZipPath}">
+            <Run Text="{Binding SelectedSystem.Name, FallbackValue=''}" /><Run Text=" · " /><Run Text="{Binding ZipName}" />
+          </TextBlock>
+        </StackPanel>
+        <Button Grid.Column="1" Classes="secondary" VerticalAlignment="Center" Command="{Binding PickZipCommand}" Content="{l:T Ru='Другой ZIP', En='Another ZIP'}" />
+      </Grid>
+      <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="14">
+      <Border Classes="card" Padding="0" ClipToBounds="True">
+        <DockPanel>
+          <Panel DockPanel.Dock="Top">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10" Margin="18,10,8,10">
+              <c:Icon Classes="secondary" Kind="file-archive" Size="17" />
+              <TextBlock Grid.Column="1" Classes="heading" Text="{l:T Ru='Архив', En='Archive'}" VerticalAlignment="Center" />
+              <Border Grid.Column="2" Classes="pill" Classes.success="{Binding IsArchiveValid}" Classes.error="{Binding IsArchiveInvalid}">
+                <TextBlock Classes="small secondary" Classes.success="{Binding IsArchiveValid}" Classes.error="{Binding IsArchiveInvalid}" Text="{Binding ArchiveSummary}" />
+              </Border>
+              <Button Grid.Column="3" Classes="ghost" Padding="7" Command="{Binding VerifyArchiveCommand}" ToolTip.Tip="{l:T Ru='Проверить заново', En='Check again'}">
+                <c:Icon Kind="refresh-cw" Size="15" Classes.spin="{Binding IsVerifying}" />
+              </Button>
+            </Grid>
+            <ProgressBar VerticalAlignment="Bottom" Height="2" MinHeight="2" Minimum="0" Maximum="1" Value="{Binding VerifyFraction}" IsVisible="{Binding IsVerifying}" />
+          </Panel>
+          <Border DockPanel.Dock="Top" Classes="rule" />
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="18,16" Spacing="12">
+              <ui:CheckListView Items="{Binding ArchiveChecks}" />
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+      <Border Grid.Column="1" Classes="card" Padding="0" ClipToBounds="True">
+        <DockPanel>
+          <Panel DockPanel.Dock="Top">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10" Margin="18,10,8,10">
+              <c:Icon Classes="secondary" Kind="smartphone" Size="17" />
+              <TextBlock Grid.Column="1" Classes="heading" Text="{l:T Ru='Телефон', En='Phone'}" VerticalAlignment="Center" />
+              <Border Grid.Column="2" Classes="pill" Classes.success="{Binding IsDeviceReady}" Classes.error="{Binding IsDeviceRejected}">
+                <TextBlock Classes="small secondary" Classes.success="{Binding IsDeviceReady}" Classes.error="{Binding IsDeviceRejected}" Text="{Binding DeviceSummary}" />
+              </Border>
+              <Button Grid.Column="3" Classes="ghost" Padding="7" Command="{Binding CheckDeviceCommand}" IsEnabled="{Binding IsArchiveValid}" ToolTip.Tip="{l:T Ru='Проверить заново', En='Check again'}">
+                <c:Icon Kind="refresh-cw" Size="15" Classes.spin="{Binding IsCheckingDevice}" />
+              </Button>
+            </Grid>
+          </Panel>
+          <Border DockPanel.Dock="Top" Classes="rule" />
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="18,16" Spacing="12">
+              <TextBlock Classes="secondary" TextWrapping="Wrap" IsVisible="{Binding !IsArchiveValid}"
+                         Text="{l:T Ru='Телефон проверяется после успешной проверки архива.', En='The phone is checked once the archive has passed.'}" />
+              <ui:CheckListView Items="{Binding DeviceChecks}" />
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+      </Grid>
+      <ui:LogPanel Grid.Row="2" DataContext="{Binding Log}" />
+    </Grid>
+  </DockPanel>
+</UserControl>

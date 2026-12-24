@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DavinciHub.App.ViewModels"
+             xmlns:ui="using:DavinciHub.App.Components"
+             xmlns:c="using:DavinciHub.App.Controls"
+             xmlns:l="using:DavinciHub.App.Services"
+             x:Class="DavinciHub.App.Views.SystemsView"
+             x:DataType="vm:MainViewModel">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel MaxWidth="1080" Margin="32,32,32,32" Spacing="24">
+      <StackPanel Spacing="3">
+        <TextBlock Classes="title" Text="{l:T Ru='Операционные системы', En='Operating systems'}" />
+        <TextBlock Classes="secondary" TextWrapping="Wrap" Text="{l:T Ru='Выберите систему для установки на Xiaomi Mi 9T. Версии берутся со страниц релизов на GitHub.', En='Choose a system for the Xiaomi Mi 9T. The versions come from the release pages on GitHub.'}" />
+      </StackPanel>
+
+      <ItemsControl ItemsSource="{Binding Families}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><StackPanel Spacing="24" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:SystemFamilyViewModel">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="heading" Text="{Binding Title}" />
+              <ItemsControl ItemsSource="{Binding Systems}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><c:FlowGrid MinColumnWidth="310" MaxColumns="2" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:SystemViewModel"><ui:OperatingSystemCard /></DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border Classes="card">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+          <Border Classes="tile"><c:Icon Classes="secondary" Kind="file-archive" Size="20" /></Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+            <TextBlock Classes="strong" Text="{l:T Ru='Архив уже на компьютере', En='The archive is already on this computer'}" />
+            <TextBlock Classes="small secondary" TextWrapping="Wrap"
+                       Text="{l:T Ru='Перетащите ZIP в окно или выберите файл. Распаковывать его не нужно, систему программа узнает по имени.', En='Drop a ZIP on the window or select a file. There is no need to extract it; the system is recognised by the file name.'}" />
+          </StackPanel>
+          <Button Grid.Column="2" Classes="secondary" VerticalAlignment="Center" Command="{Binding PickZipCommand}" Content="{l:T Ru='Выбрать ZIP', En='Select ZIP'}" />
+        </Grid>
+      </Border>
+
+      <StackPanel Spacing="12" IsVisible="{Binding HasPlannedFamilies}">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="heading" Text="{l:T Ru='Скоро', En='Coming soon'}" />
+          <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{l:T Ru='Для этих семейств пока нет ни одной проверенной системы, установить их нельзя.', En='No system of these families has been verified yet, so they cannot be installed.'}" />
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding PlannedFamilies}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><c:FlowGrid MinColumnWidth="240" MaxColumns="2" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <Border Classes="inset" Padding="16,13">
+                <DockPanel>
+                  <Border DockPanel.Dock="Right" Classes="pill"><TextBlock Classes="small secondary" Text="{l:T Ru='В планах', En='Planned'}" /></Border>
+                  <TextBlock Classes="strong secondary" Text="{Binding}" VerticalAlignment="Center" />
+                </DockPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

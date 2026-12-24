@@ -5,7 +5,7 @@ namespace DavinciHub.Tests;
 
 public class ProfileTests
 {
-    private static string Read(string id, string file) => File.ReadAllText(Path.Combine(DistroCatalog.DefaultDirectory, id, file));
+    private static string Read(string id, string file) => File.ReadAllText(Path.Combine(OsCatalog.DefaultDirectory, id, file));
 
     [Fact]
     public void Shipped_profiles_are_valid()
@@ -32,7 +32,7 @@ public class ProfileTests
     [InlineData("Arch-Davinci-0.1.0.zip", "arch-davinci-kde")]
     [InlineData("Arch-Davinci-source-bundle.tar.gz", null)]
     [InlineData("davinci-kernel.zip", null)]
-    public void Archive_name_identifies_the_distribution(string name, string? id) =>
+    public void Archive_name_identifies_the_system(string name, string? id) =>
         Assert.Equal(id, Sandbox.Catalog.Profiles.SingleOrDefault(p => p.Release.MatchesAsset(name))?.Id);
 
     [Theory]
@@ -47,7 +47,7 @@ public class ProfileTests
     {
         var scenario = Read("ubuntu-davinci-gnome", "install.json");
         Assert.Contains(original, scenario);
-        var error = Record.Exception(() => DistroCatalog.Parse(Read("ubuntu-davinci-gnome", "distro.json"), scenario.Replace(original, replacement)));
+        var error = Record.Exception(() => OsCatalog.Parse(Read("ubuntu-davinci-gnome", "system.json"), scenario.Replace(original, replacement)));
         Assert.True(error is InstallerException or System.Text.Json.JsonException, error?.ToString() ?? "accepted");
     }
 }

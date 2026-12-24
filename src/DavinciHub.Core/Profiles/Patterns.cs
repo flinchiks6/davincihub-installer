@@ -9,6 +9,9 @@ internal static partial class Patterns
     [GeneratedRegex("^[a-z0-9][a-z0-9-]{1,62}$")]
     public static partial Regex ProfileId();
 
+    [GeneratedRegex("^#[0-9A-Fa-f]{6}$")]
+    public static partial Regex Colour();
+
     [GeneratedRegex("^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$")]
     public static partial Regex Repository();
 

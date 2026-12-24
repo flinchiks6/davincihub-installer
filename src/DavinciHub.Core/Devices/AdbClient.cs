@@ -16,6 +16,13 @@ public sealed partial class AdbClient(IProcessRunner runner, PlatformTools tools
 
     public bool IsAvailable => tools.Find("adb") is not null;
 
+    public async Task<string?> GetVersionAsync(CancellationToken ct)
+    {
+        var result = await RunAsync(["version"], ct);
+        var match = Version().Match(result.Text);
+        return result.Succeeded && match.Success ? match.Groups[1].Value : null;
+    }
+
     public async Task<IReadOnlyList<AdbDevice>> ListDevicesAsync(CancellationToken ct)
     {
         var result = await RunAsync(["devices"], ct);
@@ -73,6 +80,9 @@ public sealed partial class AdbClient(IProcessRunner runner, PlatformTools tools
             // The application is closing; a leftover adb server is harmless.
         }
     }
+
+    [GeneratedRegex(@"(?m)^Version (\S+)")]
+    private static partial Regex Version();
 
     [GeneratedRegex(@"^(?<serial>\S+)\s+(?<state>device|recovery|sideload|unauthorized|offline|bootloader|host|authorizing|connecting|no permissions.*)\s*$")]
     private static partial Regex DeviceLine();

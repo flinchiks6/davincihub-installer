@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DavinciHub.App.ViewModels"
+             xmlns:c="using:DavinciHub.App.Controls"
+             xmlns:l="using:DavinciHub.App.Services"
+             x:Class="DavinciHub.App.Views.AboutView"
+             x:DataType="vm:MainViewModel">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel MaxWidth="860" Margin="32,32,32,32" Spacing="20">
+      <Border Classes="card" Padding="28" Background="{DynamicResource HeroBrush}">
+        <StackPanel Spacing="16">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="20">
+            <Image Source="/Assets/logo.png" Width="72" Height="72" RenderOptions.BitmapInterpolationMode="HighQuality" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+              <TextBlock Classes="title" Text="DavinciHUB Installer" />
+              <TextBlock Classes="secondary"><Run Text="{Binding VersionText, Mode=OneWay}" /><Run Text=" · Made for Mi 9T" /></TextBlock>
+            </StackPanel>
+          </Grid>
+          <TextBlock Classes="secondary" TextWrapping="Wrap"
+                     Text="{l:T Ru='Программа ставит операционные системы на Xiaomi Mi 9T (davinci): находит релиз, проверяет архив и телефон, показывает план записи и выполняет его через официальный fastboot.', En='The application installs operating systems on the Xiaomi Mi 9T (davinci): it finds the release, verifies the archive and the phone, shows the plan and carries it out with the official fastboot.'}" />
+          <WrapPanel ItemSpacing="10" LineSpacing="10">
+            <Button Classes="primary" Command="{Binding OpenRepositoryCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Data="{x:Static c:IconData.GitHub}" Size="16" />
+                <TextBlock Text="GitHub" />
+              </StackPanel>
+            </Button>
+            <Button Classes="secondary" Command="{Binding OpenIssuesCommand}" Content="{l:T Ru='Сообщить о проблеме', En='Report a problem'}" />
+            <Button Classes="secondary" Command="{Binding OpenLicencesCommand}" Content="{l:T Ru='Лицензии', En='Licences'}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <c:FlowGrid MinColumnWidth="230" MaxColumns="3">
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <c:Icon Classes="accent" Kind="shield-check" Size="20" HorizontalAlignment="Left" />
+              <TextBlock Classes="strong" Text="{l:T Ru='Сначала проверка', En='Checks first'}" />
+              <TextBlock Classes="small secondary" TextWrapping="Wrap" Text="{l:T Ru='Контрольные суммы, формат образов, модель телефона и загрузчик проверяются до первой команды записи.', En='Checksums, image formats, the phone model and the bootloader are checked before the first write command.'}" />
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <c:Icon Classes="accent" Kind="lock" Size="20" HorizontalAlignment="Left" />
+              <TextBlock Classes="strong" Text="{l:T Ru='Загрузчик не трогаем', En='The bootloader stays'}" />
+              <TextBlock Classes="small secondary" TextWrapping="Wrap" Text="{l:T Ru='Программа может изменить только dtbo, boot, cache и userdata. Остальные разделы для неё закрыты.', En='The application can only modify dtbo, boot, cache and userdata. Every other partition is off limits.'}" />
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <c:Icon Classes="accent" Kind="file-text" Size="20" HorizontalAlignment="Left" />
+              <TextBlock Classes="strong" Text="{l:T Ru='Всё видно', En='Nothing hidden'}" />
+              <TextBlock Classes="small secondary" TextWrapping="Wrap" Text="{l:T Ru='Каждая команда попадает в журнал. Данные никуда не отправляются.', En='Every command is written to the log. No data is sent anywhere.'}" />
+            </StackPanel>
+          </Border>
+      </c:FlowGrid>
+
+      <StackPanel Spacing="10">
+        <TextBlock Classes="heading" Text="{l:T Ru='Из чего собрана программа', En='Built with'}" />
+        <Border Classes="card" Padding="20,6">
+          <StackPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,10">
+              <StackPanel><TextBlock Classes="strong" Text="Avalonia" /><TextBlock Classes="small secondary" Text="{l:T Ru='Интерфейс', En='User interface'}" TextWrapping="Wrap" /></StackPanel>
+              <TextBlock Grid.Column="1" Classes="small muted" Text="MIT" VerticalAlignment="Center" />
+            </Grid>
+            <Border Classes="rule" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,10">
+              <StackPanel><TextBlock Classes="strong" Text="Android Platform Tools" /><TextBlock Classes="small secondary" Text="{l:T Ru='adb и fastboot от Google', En='adb and fastboot by Google'}" TextWrapping="Wrap" /></StackPanel>
+              <TextBlock Grid.Column="1" Classes="small muted" Text="Android SDK" VerticalAlignment="Center" />
+            </Grid>
+            <Border Classes="rule" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,10">
+              <StackPanel><TextBlock Classes="strong" Text="Inter, JetBrains Mono" /><TextBlock Classes="small secondary" Text="{l:T Ru='Шрифты', En='Fonts'}" TextWrapping="Wrap" /></StackPanel>
+              <TextBlock Grid.Column="1" Classes="small muted" Text="OFL 1.1" VerticalAlignment="Center" />
+            </Grid>
+            <Border Classes="rule" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,10">
+              <StackPanel><TextBlock Classes="strong" Text="Lucide, Simple Icons" /><TextBlock Classes="small secondary" Text="{l:T Ru='Значки', En='Icons'}" TextWrapping="Wrap" /></StackPanel>
+              <TextBlock Grid.Column="1" Classes="small muted" Text="ISC, CC0" VerticalAlignment="Center" />
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

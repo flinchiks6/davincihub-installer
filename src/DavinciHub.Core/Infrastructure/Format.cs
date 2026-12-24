@@ -32,5 +32,8 @@ public static class Format
         return Loc.T($"{(int)time.TotalMinutes}\u00A0мин {time.Seconds}\u00A0с", $"{(int)time.TotalMinutes}\u00A0min {time.Seconds}\u00A0s");
     }
 
+    /// <summary>A running clock: 4:07.</summary>
+    public static string Clock(TimeSpan time) => $"{(int)time.TotalMinutes}:{time.Seconds:00}";
+
     public static string Date(DateTimeOffset date) => date.ToLocalTime().ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
 }

@@ -1,0 +1,113 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DavinciHub.App.ViewModels"
+             xmlns:c="using:DavinciHub.App.Controls"
+             xmlns:l="using:DavinciHub.App.Services"
+             x:Class="DavinciHub.App.Views.DeviceView"
+             x:DataType="vm:MainViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Classes="footer">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+        <Button Classes="ghost" Command="{Binding BackCommand}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-10,0,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <c:Icon Kind="arrow-left" Size="16" />
+            <TextBlock Text="{l:T Ru='Назад', En='Back'}" />
+          </StackPanel>
+        </Button>
+        <StackPanel Grid.Column="2" Orientation="Horizontal">
+          <Button Classes="secondary" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Check}" IsVisible="{Binding !Connection.IsGood}"
+                  Content="{l:T Ru='Пока проверить только архив', En='Verify only the archive for now'}" />
+          <Button Classes="primary" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Check}" IsVisible="{Binding Connection.IsGood}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{l:T Ru='Проверить совместимость', En='Check compatibility'}" />
+              <c:Icon Kind="arrow-right" Size="16" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <StackPanel MaxWidth="1080" Margin="32,24,32,28" Spacing="16">
+      <StackPanel Spacing="3">
+        <TextBlock Classes="title" Text="{l:T Ru='Подключите телефон', En='Connect the phone'}" />
+        <TextBlock Classes="secondary" TextWrapping="Wrap" Text="{l:T Ru='Телефон определяется сам, как только появляется в режиме Fastboot.', En='The phone is recognised by itself as soon as it appears in Fastboot mode.'}" />
+      </StackPanel>
+
+        <c:SplitPanel Breakpoint="720" SideWidth="312">
+          <StackPanel Spacing="16">
+            <Border Classes="card">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="18">
+                <Panel Width="60" Height="60" VerticalAlignment="Top">
+                  <Border Classes="pulse" Classes.success="{Binding Connection.IsGood}" Classes.waiting="{Binding Connection.IsIdle}" />
+                  <Border Classes="tile" Classes.success="{Binding Connection.IsGood}" Classes.warning="{Binding Connection.IsAttention}" Classes.accent="{Binding Connection.IsIdle}" Width="60" Height="60">
+                    <c:Icon Classes="accent" Classes.success="{Binding Connection.IsGood}" Classes.warning="{Binding Connection.IsAttention}" Kind="smartphone" Size="28" />
+                  </Border>
+                </Panel>
+                <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Classes="heading" Text="{Binding Connection.Title}" TextWrapping="Wrap" />
+                  <TextBlock Classes="secondary" Text="{Binding Connection.Detail}" TextWrapping="Wrap"
+                             IsVisible="{Binding Connection.Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,8,0,0">
+                    <Button Classes="primary" Command="{Binding RebootToFastbootCommand}" IsVisible="{Binding Connection.CanRebootToFastboot}"
+                            Content="{l:T Ru='Перейти в Fastboot', En='Reboot to Fastboot'}" />
+                    <Button Classes="primary" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Settings}" IsVisible="{Binding Connection.NeedsTools}"
+                            Content="{l:T Ru='Указать папку', En='Select directory'}" />
+                    <Button Classes="secondary" Command="{Binding RecheckCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <c:Icon Kind="refresh-cw" Size="15" Classes.spin="{Binding IsRechecking}" />
+                        <TextBlock Text="{l:T Ru='Проверить снова', En='Check again'}" />
+                      </StackPanel>
+                    </Button>
+                  </StackPanel>
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <TextBlock Classes="heading" Text="{l:T Ru='Как перейти в Fastboot', En='How to enter Fastboot'}" />
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border Classes="pill" Width="24" Height="24" Padding="0" VerticalAlignment="Top"><TextBlock Classes="small strong" Text="1" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                <TextBlock Grid.Column="1" Classes="secondary" TextWrapping="Wrap" Margin="0,2,0,0" Text="{l:T Ru='Выключите телефон.', En='Power the phone off.'}" />
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border Classes="pill" Width="24" Height="24" Padding="0" VerticalAlignment="Top"><TextBlock Classes="small strong" Text="2" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                <TextBlock Grid.Column="1" Classes="secondary" TextWrapping="Wrap" Margin="0,2,0,0" Text="{l:T Ru='Зажмите «Громкость вниз» и «Питание» и держите до надписи FASTBOOT.', En='Hold Volume Down and Power until FASTBOOT appears.'}" />
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border Classes="pill" Width="24" Height="24" Padding="0" VerticalAlignment="Top"><TextBlock Classes="small strong" Text="3" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                <TextBlock Grid.Column="1" Classes="secondary" TextWrapping="Wrap" Margin="0,2,0,0" Text="{l:T Ru='Подключите телефон к компьютеру USB-кабелем.', En='Connect the phone to the computer with a USB cable.'}" />
+              </Grid>
+                <Border Classes="rule" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap"
+                           Text="{l:T Ru='Загрузчик должен быть разблокирован через Mi Unlock. Программа его не разблокирует и не изменяет.', En='The bootloader must be unlocked with Mi Unlock. This application neither unlocks nor modifies it.'}" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <Border Classes="card" VerticalAlignment="Top">
+            <StackPanel Spacing="12">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border Classes="tile" Classes.success="{Binding IsArchiveValid}" Classes.error="{Binding IsArchiveInvalid}">
+                  <c:Icon Classes="secondary" Classes.success="{Binding IsArchiveValid}" Classes.error="{Binding IsArchiveInvalid}" Kind="file-archive" Size="20" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Classes="strong" Text="{Binding SelectedSystem.Name, FallbackValue=''}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="small secondary" Classes.success="{Binding IsArchiveValid}" Classes.error="{Binding IsArchiveInvalid}" Text="{Binding ArchiveSummary}" />
+                </StackPanel>
+              </Grid>
+              <ProgressBar Minimum="0" Maximum="1" Value="{Binding VerifyFraction}" IsVisible="{Binding IsVerifying}" />
+              <Border Classes="rule" />
+              <TextBlock Classes="small secondary" Text="{Binding ZipName}" TextWrapping="Wrap" ToolTip.Tip="{Binding ZipPath}" />
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Classes="ghost" Margin="0,0,-8,0" Command="{Binding PickZipCommand}" Content="{l:T Ru='Другой ZIP', En='Another ZIP'}" />
+                <TextBlock Classes="small muted" Text="{Binding ZipSize}" VerticalAlignment="Center" />
+              </DockPanel>
+            </StackPanel>
+          </Border>
+        </c:SplitPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>
