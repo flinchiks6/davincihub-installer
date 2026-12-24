@@ -16,7 +16,7 @@ internal static class CommandLine
         DavinciHUB-Installer                                   start the application
         DavinciHUB-Installer --version                         print the version
         DavinciHUB-Installer --self-check [--online]           check profiles and platform tools; --online also reads releases
-        DavinciHUB-Installer --verify FILE.zip --distro ID     verify a firmware archive
+        DavinciHUB-Installer --verify FILE.zip --system ID     verify a system archive
         Add --output FILE to write the result to a file.
         """;
 
@@ -88,7 +88,7 @@ internal static class CommandLine
     private static async Task<int> VerifyAsync(StringBuilder output, string[] args)
     {
         using var services = AppServices.CreateDefault();
-        var id = Option(args, "--distro");
+        var id = Option(args, "--system") ?? Option(args, "--distro"); // --distro: the name used before 2.0
         var profile = services.Catalog.Profiles.FirstOrDefault(p => p.Id == id);
         if (args.Length < 2 || profile is null) return Print(output, Usage, 2);
 

@@ -35,7 +35,7 @@ public sealed class GitHubReleaseService
         return http;
     }
 
-    public async Task<ReleaseLookup> FindAsync(DistroProfile profile, CancellationToken ct)
+    public async Task<ReleaseLookup> FindAsync(OsProfile profile, CancellationToken ct)
     {
         try
         {
@@ -68,7 +68,7 @@ public sealed class GitHubReleaseService
         }
     }
 
-    private async Task<(string Json, bool FromCache)> GetPageAsync(DistroProfile profile, int page, CancellationToken ct)
+    private async Task<(string Json, bool FromCache)> GetPageAsync(OsProfile profile, int page, CancellationToken ct)
     {
         var cache = _cacheDirectory is null ? null : Path.Combine(_cacheDirectory, $"releases-{profile.Id}-{page}.json");
         var cached = ReadCache(cache, profile.Repository);
@@ -128,7 +128,7 @@ public sealed class GitHubReleaseService
         return Loc.T($"Попробуйте после {time}.", $"Try again after {time}.");
     }
 
-    private static IEnumerable<ReleaseInfo> Select(JsonElement releases, DistroProfile profile)
+    private static IEnumerable<ReleaseInfo> Select(JsonElement releases, OsProfile profile)
     {
         foreach (var release in releases.EnumerateArray())
         {

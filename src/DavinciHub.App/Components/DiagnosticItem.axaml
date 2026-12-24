@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DavinciHub.App.ViewModels"
+             xmlns:c="using:DavinciHub.App.Controls"
+             xmlns:l="using:DavinciHub.App.Services"
+             x:Class="DavinciHub.App.Components.DiagnosticItem"
+             x:DataType="vm:DiagnosticItemViewModel">
+  <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="14" Margin="20,13,12,13">
+    <Border Classes="tile" Classes.success="{Binding IsPassed}" Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsFailed}" Classes.accent="{Binding IsRunning}"
+            Width="36" Height="36" CornerRadius="10" VerticalAlignment="Top">
+      <c:Icon Classes="secondary" Classes.success="{Binding IsPassed}" Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsFailed}" Classes.accent="{Binding IsRunning}"
+              Kind="{Binding Icon}" Size="17" />
+    </Border>
+    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+      <TextBlock Classes="strong" Text="{Binding Title}" />
+      <TextBlock Classes="small secondary" Text="{Binding Detail}" TextWrapping="Wrap" />
+      <ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress}" Margin="0,6,0,2" IsVisible="{Binding HasProgress}" />
+    </StackPanel>
+    <Border Grid.Column="2" Classes="pill" Classes.success="{Binding IsPassed}" Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsFailed}" Classes.accent="{Binding IsRunning}">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <c:Icon Classes="accent spin" Kind="loader-circle" Size="12" IsVisible="{Binding IsRunning}" />
+        <TextBlock Classes="small" Classes.success="{Binding IsPassed}" Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsFailed}" Classes.accent="{Binding IsRunning}" Text="{Binding StatusText}" />
+      </StackPanel>
+    </Border>
+    <Button Grid.Column="3" Classes="ghost" Padding="7" Command="{Binding RunCommand}" VerticalAlignment="Center" ToolTip.Tip="{l:T Ru='Выполнить только эту проверку', En='Run only this test'}">
+      <c:Icon Kind="rotate-ccw" Size="15" />
+    </Button>
+  </Grid>
+</UserControl>

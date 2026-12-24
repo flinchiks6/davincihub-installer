@@ -26,10 +26,11 @@ public sealed class DeviceReport
 /// <summary>Read-only checks of the connected phone. Nothing here writes to the device.</summary>
 public sealed class DeviceInspector(FastbootClient fastboot)
 {
-    private static readonly string[] RequiredCommands = ["devices", "getvar", "flash", "erase", "reboot"];
+    /// <summary>fastboot commands the application relies on.</summary>
+    public static IReadOnlyList<string> RequiredCommands { get; } = ["devices", "getvar", "flash", "erase", "reboot"];
 
     /// <param name="images">Verified images; their size is compared with the partitions the scenario writes.</param>
-    public async Task<DeviceReport> InspectAsync(DistroProfile profile, IReadOnlyList<VerifiedImage> images, SessionLog log, Action<CheckResult>? onCheck, CancellationToken ct)
+    public async Task<DeviceReport> InspectAsync(OsProfile profile, IReadOnlyList<VerifiedImage> images, SessionLog log, Action<CheckResult>? onCheck, CancellationToken ct)
     {
         var checks = new CheckList(result =>
         {

@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DavinciHub.App.ViewModels"
+             xmlns:c="using:DavinciHub.App.Controls"
+             xmlns:l="using:DavinciHub.App.Services"
+             x:Class="DavinciHub.App.Components.ActivityLog"
+             x:DataType="vm:MainViewModel">
+  <Border Classes="card" Padding="0">
+    <DockPanel>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="20,12,10,12">
+        <c:Icon Classes="secondary" Kind="activity" Size="17" />
+        <TextBlock Grid.Column="1" Classes="heading" Text="{l:T Ru='События', En='Activity'}" VerticalAlignment="Center" />
+        <Button Grid.Column="2" Classes="ghost" Command="{Binding OpenLogFileCommand}" ToolTip.Tip="{l:T Ru='Открыть полный журнал сеанса', En='Open the full session log'}">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <c:Icon Kind="file-text" Size="14" />
+            <TextBlock Classes="small" Text="{l:T Ru='Журнал', En='Log'}" />
+          </StackPanel>
+        </Button>
+      </Grid>
+      <Border DockPanel.Dock="Top" Classes="rule" />
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl ItemsSource="{Binding Activity.Items}" Margin="20,14">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:ActivityItemViewModel">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <Border Classes="dot" Classes.success="{Binding IsSuccess}" Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsError}" VerticalAlignment="Top" Margin="0,6,0,0" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                  <TextBlock Classes="small muted" Text="{Binding Detail}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasDetail}" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Classes="mono small muted" Text="{Binding Time}" Margin="0,1,0,0" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
+</UserControl>

@@ -26,16 +26,32 @@ public interface IInstallObserver
 }
 
 /// <summary>
-/// Runs a confirmed plan: checks the phone, extracts the images, checks the phone again and then writes the partitions
+/// One way to put a system on the phone. Families of systems may differ completely, so nothing outside an implementation
+/// may assume how it works; <see cref="InstallScenario.Method"/> selects it.
+/// </summary>
+public interface IInstaller
+{
+    InstallMethod Method { get; }
+    InstallPlan CreatePlan(OsProfile profile, VerificationReport archive);
+    IReadOnlyList<StageUpdate> DescribeStages(InstallPlan plan);
+    Task<InstallResult> RunAsync(InstallPlan plan, InstallConfirmation confirmation, SessionLog log, IInstallObserver observer, CancellationToken ct);
+}
+
+/// <summary>
+/// Installs with <see cref="InstallMethod.FastbootImages"/>. Runs a confirmed plan: checks the phone, extracts the images, checks the phone again and then writes the partitions
 /// in the order of the scenario. The first error stops everything. It never reboots the phone.
 /// </summary>
-public sealed class InstallEngine(FastbootClient fastboot, DeviceInspector inspector, AppPaths paths)
+public sealed class InstallEngine(FastbootClient fastboot, DeviceInspector inspector, AppPaths paths) : IInstaller
 {
     private const double PreparationShare = 0.2;
 
     public static string CheckStageId => "check";
     public static string ExtractStageId => "extract";
     public static string StepStageId(PlannedStep step) => $"step:{step.Number}";
+
+    InstallMethod IInstaller.Method => InstallMethod.FastbootImages;
+    InstallPlan IInstaller.CreatePlan(OsProfile profile, VerificationReport archive) => InstallPlan.Create(profile, archive);
+    IReadOnlyList<StageUpdate> IInstaller.DescribeStages(InstallPlan plan) => DescribeStages(plan);
 
     public static IReadOnlyList<StageUpdate> DescribeStages(InstallPlan plan) =>
     [

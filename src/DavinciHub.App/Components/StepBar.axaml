@@ -1,0 +1,85 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DavinciHub.App.ViewModels"
+             xmlns:ui="using:DavinciHub.App.Components"
+             xmlns:c="using:DavinciHub.App.Controls"
+             x:Class="DavinciHub.App.Components.StepBar"
+             x:DataType="vm:MainViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.line">
+      <Setter Property="Height" Value="2" />
+      <Setter Property="CornerRadius" Value="1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Background" Value="{DynamicResource LineBrush}" />
+      <Setter Property="Transitions"><Transitions><BrushTransition Property="Background" Duration="0:0:0.3" /></Transitions></Setter>
+    </Style>
+    <Style Selector="Border.line.done"><Setter Property="Background" Value="{DynamicResource AccentLineBrush}" /></Style>
+    <Style Selector="Border.step">
+      <Setter Property="Width" Value="26" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="CornerRadius" Value="13" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="Background" Duration="0:0:0.3" />
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.3" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.step.done">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentLineBrush}" />
+    </Style>
+    <Style Selector="Border.step.current">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.step.failed">
+      <Setter Property="Background" Value="{DynamicResource ErrorSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ErrorLineBrush}" />
+    </Style>
+    <Style Selector="Border.step.current TextBlock"><Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" /></Style>
+    <Style Selector="Border.step.current c|Icon"><Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" /></Style>
+    <Style Selector="TextBlock.name"><Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" /></Style>
+    <Style Selector="TextBlock.name.current">
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="Button.jump">
+      <Setter Property="Padding" Value="0,4" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.jump:pointerover TextBlock.name"><Setter Property="Foreground" Value="{DynamicResource TextBrush}" /></Style>
+  </UserControl.Styles>
+
+  <ItemsControl ItemsSource="{Binding Steps}">
+    <ItemsControl.ItemsPanel>
+      <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+    </ItemsControl.ItemsPanel>
+    <ItemsControl.ItemTemplate>
+      <DataTemplate DataType="vm:StepViewModel">
+        <Button Classes="jump" IsHitTestVisible="{Binding IsReachable}" Focusable="{Binding IsReachable}"
+                Command="{Binding $parent[ui:StepBar].((vm:MainViewModel)DataContext).OpenStepCommand}" CommandParameter="{Binding}">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="6">
+              <Border Classes="line" Classes.done="{Binding IsBeforeDone}" IsVisible="{Binding HasPrevious}" />
+              <Border Grid.Column="1" Classes="step" Classes.done="{Binding IsDone}" Classes.current="{Binding IsCurrent}" Classes.failed="{Binding IsFailed}">
+                <Panel>
+                  <TextBlock Classes="small strong secondary" Text="{Binding Number}" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsNumberVisible}" />
+                  <c:Icon Classes="accent" Kind="check" Size="14" IsVisible="{Binding IsDone}" />
+                  <c:Icon Classes="error" Kind="x" Size="14" IsVisible="{Binding IsFailed}" />
+                </Panel>
+              </Border>
+              <Border Grid.Column="2" Classes="line" Classes.done="{Binding IsPassed}" IsVisible="{Binding HasNext}" />
+            </Grid>
+            <TextBlock Classes="small name" Classes.current="{Binding IsCurrent}" Text="{Binding Title}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Button>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</UserControl>

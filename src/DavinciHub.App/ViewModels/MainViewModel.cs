@@ -7,44 +7,50 @@ using DavinciHub.Core.Archives;
 using DavinciHub.Core.Devices;
 using DavinciHub.Core.Infrastructure;
 using DavinciHub.Core.Install;
+using DavinciHub.Core.Logging;
+using DavinciHub.Core.Profiles;
 
 namespace DavinciHub.App.ViewModels;
 
-/// <summary>Coordinates the whole path from choosing a distribution to the finished installation.</summary>
+/// <summary>Coordinates the whole path from choosing a system to the finished installation.</summary>
 public sealed partial class MainViewModel : ObservableObject, IInstallObserver, IDisposable
 {
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(2.5);
 
     private readonly AppServices _services;
     private readonly IDialogService _dialogs;
-    private readonly PageViewModel[] _pages;
+    private readonly IReadOnlyDictionary<Page, PageViewModel> _pages;
     private readonly CancellationTokenSource _closing = new();
 
     // Only one fastboot process may talk to the phone at a time.
     private readonly SemaphoreSlim _deviceGate = new(1, 1);
     private CancellationTokenSource? _verification;
     private CancellationTokenSource? _installation;
+    private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromSeconds(1) };
+    private DateTime _startedAt;
 
-    [ObservableProperty] private PageViewModel _currentPage;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSetup), nameof(IsSessionElsewhere))]
+    private PageViewModel _currentPage;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(LockReason), nameof(IsLocked))]
-    private DistroViewModel? _selectedDistro;
+    private SystemViewModel? _selectedSystem;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasZip), nameof(ZipName), nameof(ZipDirectory), nameof(ContinueText))]
+    [NotifyPropertyChangedFor(nameof(HasZip), nameof(ZipName), nameof(ZipDirectory), nameof(ZipSize), nameof(HasSession), nameof(IsSessionElsewhere), nameof(SessionText))]
     private string? _zipPath;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsArchiveValid), nameof(IsArchiveInvalid), nameof(ArchiveSummary))]
+    [NotifyPropertyChangedFor(nameof(IsArchiveValid), nameof(IsArchiveInvalid), nameof(ArchiveSummary), nameof(SessionText))]
     private VerificationReport? _archiveReport;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDeviceReady), nameof(DeviceSummary))]
+    [NotifyPropertyChangedFor(nameof(IsDeviceReady), nameof(IsDeviceRejected), nameof(DeviceSummary), nameof(SessionText))]
     private DeviceReport? _deviceReport;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ArchiveSummary))]
+    [NotifyPropertyChangedFor(nameof(ArchiveSummary), nameof(SessionText))]
     [NotifyCanExecuteChangedFor(nameof(VerifyArchiveCommand), nameof(PickZipCommand))]
     private bool _isVerifying;
 
@@ -55,11 +61,15 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
     [NotifyCanExecuteChangedFor(nameof(CheckDeviceCommand))]
     private bool _isCheckingDevice;
 
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RecheckCommand))]
+    private bool _isRechecking;
+
     [ObservableProperty] private InstallPlan? _plan;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsBusy), nameof(CanStart))]
-    [NotifyCanExecuteChangedFor(nameof(CancelInstallCommand), nameof(PickZipCommand), nameof(ToggleLanguageCommand), nameof(RequestInstallCommand))]
+    [NotifyPropertyChangedFor(nameof(CanStart), nameof(SessionText))]
+    [NotifyCanExecuteChangedFor(nameof(CancelInstallCommand), nameof(PickZipCommand), nameof(ConfirmInstallCommand))]
     private bool _isInstalling;
 
     [ObservableProperty]
@@ -76,14 +86,14 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
 
     [ObservableProperty] private string _installStage = "";
     [ObservableProperty] private string _installActivity = "";
-    [ObservableProperty] private bool _isConfirming;
+    [ObservableProperty] private string _elapsed = "";
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ConfirmInstallCommand))]
     private bool _isRiskAccepted;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasResult), nameof(IsSuccess), nameof(IsFailure), nameof(IsCancelled), nameof(ResultTitle), nameof(ResultText), nameof(ResultIcon), nameof(NextSteps))]
+    [NotifyPropertyChangedFor(nameof(HasResult), nameof(IsSuccess), nameof(IsFailure), nameof(IsCancelled), nameof(ResultTitle), nameof(ResultText), nameof(ResultIcon), nameof(ResultDuration), nameof(CanRetry), nameof(NextSteps), nameof(HasSession), nameof(IsSessionElsewhere), nameof(SessionText))]
     [NotifyCanExecuteChangedFor(nameof(RebootPhoneCommand))]
     private InstallResult? _result;
 
@@ -97,23 +107,49 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
     {
         _services = services;
         _dialogs = dialogs;
-        Log = new LogViewModel(services.Log, dialogs);
+        Log = new LogViewModel(services.Log, dialogs) { ShowDetails = services.Settings.DetailedLog };
         Connection = new ConnectionViewModel(services.Tools.Adapter);
-        Distros = services.Catalog.Profiles.Select(p => new DistroViewModel(p, services, dialogs, OnDownloadedAsync)).ToArray();
-        foreach (var error in services.Catalog.Errors)
-            services.Log.Error(Loc.T($"Профиль дистрибутива пропущен: {error.Directory}: {error.Message}", $"Distribution profile skipped: {error.Directory}: {error.Message}"));
+        Activity = new ActivityViewModel();
+        Diagnostics = new DiagnosticsViewModel(services, dialogs, this);
+        Settings = new SettingsViewModel(services, dialogs, this);
+        var actions = new SystemActions(Select, StartSetup, OnDownloadedAsync);
+        Systems = services.Catalog.Profiles.Select(p => new SystemViewModel(p, services, dialogs, actions)).ToArray();
 
-        _pages = [new HomePageViewModel(this), new DistroPageViewModel(this), new VerifyPageViewModel(this), new InstallPageViewModel(this), new CompletePageViewModel(this)];
+        services.Log.Info(Loc.T($"DavinciHUB Installer {AppInfo.Version} запущен", $"DavinciHUB Installer {AppInfo.Version} started"));
+        Activity.Add(LogLevel.Info, () => Loc.T("Программа запущена", "Application started"), () => Loc.T($"Версия {AppInfo.Version}", $"Version {AppInfo.Version}"));
+        foreach (var error in services.Catalog.Errors)
+        {
+            services.Log.Error(Loc.T($"Профиль системы пропущен: {error.Directory}: {error.Message}", $"System profile skipped: {error.Directory}: {error.Message}"));
+            Activity.Add(LogLevel.Error, () => Loc.T("Профиль системы пропущен", "System profile skipped"), () => $"{Path.GetFileName(error.Directory)}: {error.Message}");
+        }
+
+        PageViewModel[] pages =
+        [
+            new HomePageViewModel(this), new SystemsPageViewModel(this), new DiagnosticsPageViewModel(this), new SettingsPageViewModel(this), new AboutPageViewModel(this),
+            new VersionPageViewModel(this), new DevicePageViewModel(this), new CheckPageViewModel(this), new ConfirmPageViewModel(this), new InstallPageViewModel(this), new CompletePageViewModel(this)
+        ];
+        _pages = pages.ToDictionary(p => p.Page);
         Navigation =
         [
-            new NavItemViewModel(_pages[0], () => Loc.T("Главная", "Home"), "house"),
-            new NavItemViewModel(_pages[1], () => Loc.T("Дистрибутив", "Distribution"), "layers"),
-            new NavItemViewModel(_pages[2], () => Loc.T("Проверка", "Verification"), "shield-check"),
-            new NavItemViewModel(_pages[3], () => Loc.T("Установка", "Installation"), "download"),
-            new NavItemViewModel(_pages[4], () => Loc.T("Завершение", "Completion"), "circle-check")
+            new NavItemViewModel(_pages[Page.Home], () => Loc.T("Главная", "Home"), "house"),
+            new NavItemViewModel(_pages[Page.Systems], () => Loc.T("Операционные системы", "Operating systems"), "layers"),
+            new NavItemViewModel(_pages[Page.Diagnostics], () => Loc.T("Диагностика", "Diagnostics"), "stethoscope"),
+            new NavItemViewModel(_pages[Page.Settings], () => Loc.T("Настройки", "Settings"), "settings"),
+            new NavItemViewModel(_pages[Page.About], () => Loc.T("О программе", "About"), "info")
         ];
-        CurrentPage = _pages[0];
-        if (Distros.Count > 0) Select(Distros[0]);
+        Steps =
+        [
+            new StepViewModel(1, Page.Systems, () => Loc.T("Система", "System")),
+            new StepViewModel(2, Page.Version, () => Loc.T("Версия", "Version")),
+            new StepViewModel(3, Page.Device, () => Loc.T("Телефон", "Phone")),
+            new StepViewModel(4, Page.Check, () => Loc.T("Проверка", "Check")),
+            new StepViewModel(5, Page.Confirm, () => Loc.T("Согласие", "Consent")),
+            new StepViewModel(6, Page.Install, () => Loc.T("Установка", "Install")),
+            new StepViewModel(7, Page.Complete, () => Loc.T("Итог", "Result"))
+        ];
+        _clock.Tick += (_, _) => Elapsed = Format.Clock(DateTime.UtcNow - _startedAt);
+        _currentPage = _pages[Page.Home];
+        if (Systems.Count > 0) Select(Systems[0]);
         UpdateNavigation();
     }
 
@@ -122,27 +158,50 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
 
     public LogViewModel Log { get; }
     public ConnectionViewModel Connection { get; }
-    public IReadOnlyList<DistroViewModel> Distros { get; }
+    public ActivityViewModel Activity { get; }
+    public DiagnosticsViewModel Diagnostics { get; }
+    public SettingsViewModel Settings { get; }
+    public IReadOnlyList<SystemViewModel> Systems { get; }
+    public IReadOnlyList<SystemFamilyViewModel> Families =>
+        Systems.GroupBy(s => s.Profile.Family).OrderBy(g => g.Key).Select(g => new SystemFamilyViewModel(SystemViewModel.FamilyTitle(g.Key), g.ToArray())).ToArray();
+
+    /// <summary>Families without a single profile. They are shown as planned, never as available.</summary>
+    public IReadOnlyList<string> PlannedFamilies => Enum.GetValues<OsFamily>().Except(Systems.Select(s => s.Profile.Family)).Select(SystemViewModel.FamilyTitle).ToArray();
+    public bool HasPlannedFamilies => PlannedFamilies.Count > 0;
     public IReadOnlyList<NavItemViewModel> Navigation { get; }
+    public IReadOnlyList<StepViewModel> Steps { get; }
+    internal CancellationToken Closing => _closing.Token;
     public ObservableCollection<CheckItemViewModel> ArchiveChecks { get; } = [];
     public ObservableCollection<CheckItemViewModel> DeviceChecks { get; } = [];
     public ObservableCollection<StageViewModel> Stages { get; } = [];
     public ObservableCollection<StageViewModel> CompletedStages { get; } = [];
 
     public string VersionText => "v" + AppInfo.Version;
-    public string OtherLanguage => Loc.Language == AppLanguage.Russian ? "English" : "Русский";
-    public bool IsBusy => IsInstalling;
+    public bool IsSetup => CurrentPage.IsSetup;
 
     public bool HasZip => ZipPath is not null;
     public string ZipName => ZipPath is null ? "" : Path.GetFileName(ZipPath);
     public string ZipDirectory => ZipPath is null ? "" : Path.GetDirectoryName(ZipPath) ?? "";
-    public string ContinueText => HasZip ? Loc.T("Перейти к проверке", "Go to verification") : Loc.T("Перейти к установке", "Go to installation");
+    public string ZipSize => ZipPath is not null && new FileInfo(ZipPath) is { Exists: true } file ? Format.Bytes(file.Length) : "";
 
-    public bool IsLocked => SelectedDistro?.IsLocked == true;
-    public string LockReason => SelectedDistro?.LockReason ?? "";
+    /// <summary>An installation has been started and can be continued from any page.</summary>
+    public bool HasSession => HasZip || HasResult;
+    public bool IsSessionElsewhere => HasSession && !IsSetup;
+
+    public string SessionText => IsInstalling ? Loc.T("Идёт установка", "Installing")
+        : HasResult ? ResultTitle
+        : IsVerifying ? Loc.T("Архив проверяется", "Verifying the archive")
+        : IsArchiveInvalid ? Loc.T("Ошибка в архиве", "The archive has errors")
+        : IsDeviceReady ? Loc.T("Готово к установке", "Ready to install")
+        : IsArchiveValid ? Loc.T("Архив проверен", "Archive verified")
+        : Loc.T("Архив выбран", "Archive selected");
+
+    public bool IsLocked => SelectedSystem?.IsLocked == true;
+    public string LockReason => SelectedSystem?.LockReason ?? "";
     public bool IsArchiveValid => ArchiveReport?.IsValid == true;
     public bool IsArchiveInvalid => ArchiveReport is { IsValid: false };
     public bool IsDeviceReady => DeviceReport?.IsReady == true;
+    public bool IsDeviceRejected => DeviceReport is { IsReady: false };
 
     public string ArchiveSummary => IsVerifying ? Loc.T("Проверяется…", "Verifying…")
         : ArchiveReport is null ? Loc.T("Не проверен", "Not verified")
@@ -173,14 +232,17 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
         _ => ""
     };
 
+    /// <summary>The archive is still there, so a failed or cancelled installation can be repeated.</summary>
+    public bool CanRetry => HasResult && !IsSuccess && HasZip;
     public string ResultText => Result is not { } r ? "" : r.Message;
+    public string ResultDuration => Result is not { } r ? "" : Format.Duration(r.Duration);
 
     public IReadOnlyList<string> NextSteps => Result switch
     {
         { Outcome: InstallOutcome.Succeeded } =>
         [
             Loc.T("Перезагрузите телефон кнопкой ниже или удерживайте «Питание» около 10 секунд.", "Reboot the phone with the button below or hold Power for about 10 seconds."),
-            .. SelectedDistro?.Profile.AfterInstall.Select(t => t.ToString()) ?? []
+            .. SelectedSystem?.Profile.AfterInstall.Select(t => t.ToString()) ?? []
         ],
         { Outcome: InstallOutcome.Failed, DeviceModified: true } =>
         [
@@ -199,7 +261,8 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
     public async Task StartAsync()
     {
         _ = MonitorAsync();
-        await Task.WhenAll(Distros.Select(d => d.RefreshCommand.ExecuteAsync(null)));
+        if (_services.Settings.CheckForUpdates) _ = Settings.CheckForUpdatesCommand.ExecuteAsync(null);
+        await Task.WhenAll(Systems.Select(d => d.RefreshCommand.ExecuteAsync(null)));
     }
 
     private async Task MonitorAsync()
@@ -238,11 +301,16 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
             if (Connection.IsGood) _services.Log.Success($"{Connection.Title}: {Connection.Detail}");
             else if (Connection.IsAttention) _services.Log.Warning($"{Connection.Title}. {Connection.Detail}");
             else if (previous.Kind != ConnectionKind.Searching || state.Kind != ConnectionKind.NotConnected) _services.Log.Info(Connection.Title);
+
+            // The events keep their own copy, because the connection goes on changing.
+            var snapshot = new ConnectionViewModel(_services.Tools.Adapter) { State = state };
+            if (state.Kind != ConnectionKind.NotConnected) Activity.Add(snapshot.IsGood ? LogLevel.Success : LogLevel.Warning, () => snapshot.Title, () => snapshot.Detail);
+            else if (previous.Kind != ConnectionKind.Searching) Activity.Add(LogLevel.Info, () => Loc.T("Телефон отключён", "Phone disconnected"));
         }
 
         // A report describes one connection; after a reconnect everything has to be checked again.
         if (DeviceReport is not null && DeviceReport.Serial != state.Serial) ClearDeviceReport();
-        if (state.Kind == ConnectionKind.Fastboot && CurrentPage.Page is Page.Verify or Page.Install && DeviceReport is null && IsArchiveValid)
+        if (state.Kind == ConnectionKind.Fastboot && CurrentPage.Page is Page.Device or Page.Check && DeviceReport is null && IsArchiveValid)
             _ = CheckDeviceAsync();
     }
 
@@ -254,52 +322,110 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
         if (item.IsEnabled) Open(item.Target.Page);
     }
 
+    /// <summary>Changes the page and starts whatever the page needs, unless it has been done already.</summary>
     private void Open(Page page)
     {
-        CurrentPage = _pages[(int)page];
+        // Consent belongs to one visit of the page and is never carried over.
+        IsRiskAccepted = false;
+        if (page == Page.Settings) Settings.Refresh();
+        CurrentPage = _pages[page];
         UpdateNavigation();
-        if (page == Page.Verify && ArchiveReport is null && !IsVerifying && HasZip) _ = VerifyArchiveAsync();
-        else if (page == Page.Verify && IsArchiveValid && DeviceReport is null) _ = CheckDeviceAsync();
+        if (page is not (Page.Device or Page.Check)) return;
+        if (ArchiveReport is null && !IsVerifying && HasZip) _ = VerifyArchiveAsync();
+        else if (IsArchiveValid && DeviceReport is null && (page == Page.Check || Connection.State.Kind == ConnectionKind.Fastboot)) _ = CheckDeviceAsync();
     }
 
     private void UpdateNavigation()
     {
         foreach (var item in Navigation)
         {
-            item.IsActive = item.Target == CurrentPage;
-            item.IsEnabled = !IsInstalling && item.Target.Page switch
-            {
-                Page.Home or Page.Distro => true,
-                Page.Verify => HasZip,
-                Page.Install => Plan is not null,
-                _ => HasResult
-            };
+            item.IsActive = item.Target == CurrentPage || (IsSetup && item.Target.Page == Page.Systems);
+            item.IsEnabled = !IsInstalling;
+        }
+
+        var current = Steps.TakeWhile(s => s.Page != CurrentPage.Page).Count();
+        for (var i = 0; i < Steps.Count; i++)
+        {
+            var step = Steps[i];
+            step.IsCurrent = i == current;
+            step.IsDone = i < current && !(step.Page == Page.Install && !IsSuccess) || step.Page == Page.Complete && CurrentPage.Page == Page.Complete && IsSuccess;
+            step.IsFailed = step.Page == Page.Install && CurrentPage.Page == Page.Complete && !IsSuccess;
+            step.IsReachable = i != current && CanOpen(step.Page);
         }
         OnPropertyChanged(nameof(CanStart));
-        OpenInstallCommand.NotifyCanExecuteChanged();
-        RequestInstallCommand.NotifyCanExecuteChanged();
+        OpenConfirmCommand.NotifyCanExecuteChanged();
+        ConfirmInstallCommand.NotifyCanExecuteChanged();
+        ContinueSessionCommand.NotifyCanExecuteChanged();
+        Diagnostics.NotifyInstallationChanged();
+    }
+
+    private bool CanOpen(Page page) => !IsInstalling && page switch
+    {
+        Page.Version => SelectedSystem is not null,
+        Page.Device or Page.Check => HasZip,
+        Page.Confirm => CanStart,
+        Page.Install => false,
+        Page.Complete => HasResult,
+        _ => true
+    };
+
+    [RelayCommand]
+    private void OpenStep(StepViewModel step)
+    {
+        if (CanOpen(step.Page)) Open(step.Page);
     }
 
     [RelayCommand]
-    private void Continue() => Open(HasZip ? Page.Verify : Page.Distro);
+    private void OpenPage(Page page)
+    {
+        if (CanOpen(page)) Open(page);
+    }
+
+    /// <summary>The previous step of the installation; before the first one there is the list of systems.</summary>
+    [RelayCommand]
+    private void Back()
+    {
+        if (!IsInstalling && IsSetup) Open(CurrentPage.Page == Page.Version ? Page.Systems : CurrentPage.Page - 1);
+    }
+
+    /// <summary>Returns to the step the installation has reached.</summary>
+    [RelayCommand(CanExecute = nameof(HasSession))]
+    private void ContinueSession() => Open(IsInstalling ? Page.Install : HasResult ? Page.Complete : Page.Check);
 
     [RelayCommand]
     private void GoHome() => Open(Page.Home);
 
     [RelayCommand(CanExecute = nameof(CanStart))]
-    private void OpenInstall() => Open(Page.Install);
+    private void OpenConfirm() => Open(Page.Confirm);
 
-    // ---- Distribution and archive -----------------------------------------------------------------------------------
+    // ---- System and archive -----------------------------------------------------------------------------------------
 
     [RelayCommand]
-    private void Select(DistroViewModel distro)
+    private void Select(SystemViewModel system)
     {
-        if (IsInstalling || distro == SelectedDistro) return;
-        foreach (var other in Distros) other.IsSelected = other == distro;
-        SelectedDistro = distro;
-        // The archive has to be verified against the rules of the new distribution.
+        if (IsInstalling || system == SelectedSystem) return;
+        foreach (var other in Systems) other.IsSelected = other == system;
+        SelectedSystem = system;
+        // An official archive of another system would only fail; any other file has to be verified against the new rules.
+        if (HasZip && !system.Profile.Release.MatchesAsset(ZipName) && Systems.Any(s => s.Profile.Release.MatchesAsset(ZipName))) ZipPath = null;
+        Result = null;
         ClearArchiveReport();
+        Diagnostics.Show(system);
         UpdateNavigation();
+    }
+
+    /// <summary>Opens the installation of a system at the choice of the version.</summary>
+    private void StartSetup(SystemViewModel system)
+    {
+        if (IsInstalling) return;
+        Select(system);
+        Open(Page.Version);
+    }
+
+    [RelayCommand]
+    private void InstallSelected()
+    {
+        if (SelectedSystem is { } system) StartSetup(system);
     }
 
     [RelayCommand(CanExecute = nameof(CanPickZip))]
@@ -321,20 +447,24 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
             return;
         }
 
-        // The official file name tells which distribution this is; otherwise the current choice stays.
-        var matching = Distros.Where(d => d.Profile.Release.MatchesAsset(name)).ToArray();
+        // The official file name tells which system this is; otherwise the current choice stays.
+        var matching = Systems.Where(d => d.Profile.Release.MatchesAsset(name)).ToArray();
         if (matching.Length == 1) Select(matching[0]);
 
         _services.Log.Info(Loc.T($"Выбран архив {path}", $"Selected archive {path}"));
+        Activity.Add(LogLevel.Info, () => Loc.T("Выбран архив", "Archive selected"), () => name);
+        Result = null;
         ClearArchiveReport();
         ZipPath = path;
-        Open(Page.Verify);
+        Diagnostics.ForgetArchive();
+        // The archive is verified in the background while the phone is being connected.
+        Open(Connection.IsGood ? Page.Check : Page.Device);
     }
 
-    private Task OnDownloadedAsync(DistroViewModel distro, string path)
+    private Task OnDownloadedAsync(SystemViewModel system, string path)
     {
         if (IsInstalling) return Task.CompletedTask;
-        Select(distro);
+        Select(system);
         UseZip(path);
         return Task.CompletedTask;
     }
@@ -355,32 +485,34 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
         DeviceReport = null;
         DeviceChecks.Clear();
         Plan = null;
-        IsConfirming = false;
-        if (!IsInstalling && CurrentPage.Page == Page.Install) Open(Page.Verify);
+        if (!IsInstalling && CurrentPage.Page == Page.Confirm) Open(Page.Check);
         else UpdateNavigation();
     }
 
     [RelayCommand(CanExecute = nameof(CanVerifyArchive))]
     private async Task VerifyArchiveAsync()
     {
-        if (ZipPath is not { } path || SelectedDistro is not { } distro) return;
+        if (ZipPath is not { } path || SelectedSystem is not { } system) return;
         ClearArchiveReport();
         var cancellation = _verification = CancellationTokenSource.CreateLinkedTokenSource(_closing.Token);
         IsVerifying = true;
         VerifyFraction = 0;
         try
         {
-            var report = await _services.Verifier.VerifyAsync(path, distro.Profile, distro.Lookup?.Known ?? [], _services.Log,
+            var report = await _services.Verifier.VerifyAsync(path, system.Profile, system.Lookup?.Known ?? [], _services.Log,
                 result => Dispatcher.UIThread.Post(() =>
                 {
                     // An update that arrives after the report is outdated and must not replace the final state.
                     if (_verification == cancellation) CheckItemViewModel.Apply(ArchiveChecks, result);
                 }),
                 new ThrottledProgress(f => VerifyFraction = f), cancellation.Token);
-            // Another archive or distribution may have been chosen in the meantime.
+            // Another archive or system may have been chosen in the meantime.
             if (_verification != cancellation || cancellation.IsCancellationRequested) return;
             CheckItemViewModel.Show(ArchiveChecks, report.Checks);
             ArchiveReport = report;
+            var failure = report.Checks.FirstOrDefault(c => c.Status == CheckStatus.Failed);
+            if (report.IsValid) Activity.Add(LogLevel.Success, () => Loc.T("Архив проверен", "Archive verified"), () => Path.GetFileName(path));
+            else Activity.Add(LogLevel.Error, () => Loc.T("Архив не прошёл проверку", "The archive failed verification"), () => failure is null ? "" : $"{failure.Title}: {failure.Detail}");
         }
         catch (OperationCanceledException)
         {
@@ -398,7 +530,8 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
         }
 
         UpdateNavigation();
-        if (IsArchiveValid) await CheckDeviceAsync();
+        // Without a phone the check could only fail; it starts by itself as soon as one is connected.
+        if (IsArchiveValid && (CurrentPage.Page == Page.Check || Connection.State.Kind == ConnectionKind.Fastboot)) await CheckDeviceAsync();
     }
 
     private bool CanVerifyArchive => !IsVerifying && !IsInstalling;
@@ -408,7 +541,7 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
     [RelayCommand(CanExecute = nameof(CanCheckDevice))]
     private async Task CheckDeviceAsync()
     {
-        if (IsCheckingDevice || IsInstalling || SelectedDistro is not { } distro || ArchiveReport is not { IsValid: true } archive) return;
+        if (IsCheckingDevice || IsInstalling || SelectedSystem is not { } system || ArchiveReport is not { IsValid: true } archive) return;
         var outdated = false;
         IsCheckingDevice = true;
         try
@@ -418,7 +551,7 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
             {
                 DeviceChecks.Clear();
                 var finished = false;
-                var report = await _services.Inspector.InspectAsync(distro.Profile, archive.Images, _services.Log,
+                var report = await _services.Inspector.InspectAsync(system.Profile, archive.Images, _services.Log,
                     result => Dispatcher.UIThread.Post(() =>
                     {
                         if (!finished) CheckItemViewModel.Apply(DeviceChecks, result);
@@ -428,7 +561,10 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
                 if (outdated) return;
                 CheckItemViewModel.Show(DeviceChecks, report.Checks);
                 DeviceReport = report;
-                PreparePlan(distro, archive);
+                PreparePlan(system, archive);
+                var failure = report.Checks.FirstOrDefault(c => c.Status == CheckStatus.Failed);
+                if (report.IsReady) Activity.Add(LogLevel.Success, () => Loc.T("Телефон совместим и готов", "The phone is compatible and ready"), () => $"{report.Product}, {report.Serial}");
+                else Activity.Add(LogLevel.Warning, () => Loc.T("Телефон не готов к установке", "The phone is not ready"), () => failure is null ? "" : $"{failure.Title}: {failure.Detail}");
             }
             finally
             {
@@ -450,12 +586,12 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
 
     private bool CanCheckDevice => !IsCheckingDevice;
 
-    private void PreparePlan(DistroViewModel distro, VerificationReport archive)
+    private void PreparePlan(SystemViewModel system, VerificationReport archive)
     {
         Plan = null;
         Stages.Clear();
-        if (distro.IsLocked || !IsDeviceReady) return;
-        Plan = InstallPlan.Create(distro.Profile, archive);
+        if (system.IsLocked || !IsDeviceReady) return;
+        Plan = _services.InstallerFor(system.Profile).CreatePlan(system.Profile, archive);
         ShowStages(Plan);
     }
 
@@ -463,12 +599,51 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
     {
         Stages.Clear();
         var descriptions = plan.Steps.ToDictionary(InstallEngine.StepStageId, s => s.Description);
-        foreach (var stage in InstallEngine.DescribeStages(plan))
+        foreach (var stage in _services.InstallerFor(plan.Profile).DescribeStages(plan))
             Stages.Add(new StageViewModel(stage, descriptions.GetValueOrDefault(stage.Id)));
         InstallFraction = 0;
         InstallStage = Loc.T("Готово к запуску", "Ready to start");
         InstallActivity = "";
+        Elapsed = Format.Clock(TimeSpan.Zero);
     }
+
+    /// <summary>Runs an adb or fastboot command while nothing else talks to the phone.</summary>
+    internal async Task<T> WithDeviceAsync<T>(Func<Task<T>> action, CancellationToken ct)
+    {
+        await _deviceGate.WaitAsync(ct);
+        try
+        {
+            return await action();
+        }
+        finally
+        {
+            _deviceGate.Release();
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRecheck))]
+    private async Task RecheckAsync()
+    {
+        IsRechecking = true;
+        try
+        {
+            ApplyConnection(await WithDeviceAsync(() =>
+            {
+                _services.Monitor.Forget();
+                return _services.Monitor.PollAsync(_closing.Token);
+            }, _closing.Token));
+        }
+        catch (OperationCanceledException)
+        {
+            // The window is closing.
+        }
+        finally
+        {
+            IsRechecking = false;
+        }
+    }
+
+    private bool CanRecheck => !IsRechecking && !IsInstalling;
 
     [RelayCommand]
     private async Task RebootToFastbootAsync()
@@ -485,33 +660,15 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
         }
     }
 
-    [RelayCommand]
-    private async Task PickToolsAsync()
-    {
-        if (await _dialogs.PickDirectoryAsync(Loc.T("Папка Android Platform Tools", "Android Platform Tools directory")) is not { } directory) return;
-        _services.Settings.PlatformToolsDirectory = directory;
-        _services.SaveSettings();
-        if (_services.Fastboot.ExecutablePath is null)
-            _services.Log.Error(Loc.T($"В папке {directory} нет fastboot", $"There is no fastboot in {directory}"));
-    }
-
     // ---- Installation -----------------------------------------------------------------------------------------------
 
-    [RelayCommand(CanExecute = nameof(CanStart))]
-    private void RequestInstall()
-    {
-        IsRiskAccepted = false;
-        IsConfirming = true;
-    }
+    /// <summary>The only way to start writing: the page with the plan is open, the box is checked and every check has passed.</summary>
+    private bool CanConfirm => IsRiskAccepted && CanStart && CurrentPage.Page == Page.Confirm;
 
-    [RelayCommand]
-    private void DismissConfirmation() => IsConfirming = false;
-
-    [RelayCommand(CanExecute = nameof(IsRiskAccepted))]
+    [RelayCommand(CanExecute = nameof(CanConfirm))]
     private async Task ConfirmInstallAsync()
     {
-        if (!IsConfirming || !IsRiskAccepted || !CanStart || Plan is not { } plan || DeviceReport?.Serial is not { } serial) return;
-        IsConfirming = false;
+        if (!CanConfirm || Plan is not { } plan || DeviceReport?.Serial is not { } serial) return;
         var confirmation = new InstallConfirmation(serial, plan.Fingerprint);
         _services.Log.Info(Loc.T("Пользователь подтвердил установку и удаление данных", "The user confirmed the installation and the data loss"));
 
@@ -522,11 +679,14 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
         IsCancelling = false;
         ShowStages(plan);
         IsInstalling = true;
-        UpdateNavigation();
+        Open(Page.Install);
+        Activity.Add(LogLevel.Info, () => Loc.T($"Установка {plan.Profile.Name} начата", $"Installation of {plan.Profile.Name} started"), () => serial);
+        _startedAt = DateTime.UtcNow;
+        _clock.Start();
         await _deviceGate.WaitAsync();
         try
         {
-            Result = await _services.Engine.RunAsync(plan, confirmation, _services.Log, this, cancellation.Token);
+            Result = await _services.InstallerFor(plan.Profile).RunAsync(plan, confirmation, _services.Log, this, cancellation.Token);
         }
         catch (Exception e)
         {
@@ -539,8 +699,17 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
             _deviceGate.Release();
             _installation = null;
             IsInstalling = false;
+            _clock.Stop();
         }
 
+        var result = Result;
+        Activity.Add(result.Outcome switch { InstallOutcome.Succeeded => LogLevel.Success, InstallOutcome.Cancelled => LogLevel.Warning, _ => LogLevel.Error },
+            () => result.Outcome switch
+            {
+                InstallOutcome.Succeeded => Loc.T($"{plan.Profile.Name} установлена", $"{plan.Profile.Name} is installed"),
+                InstallOutcome.Cancelled => Loc.T("Установка отменена", "Installation cancelled"),
+                _ => Loc.T("Установка не завершена", "Installation did not finish")
+            }, () => result.Message);
         CompletedStages.Clear();
         foreach (var stage in Result.Stages) CompletedStages.Add(new StageViewModel(stage, null));
         Open(Page.Complete);
@@ -615,24 +784,34 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
         else await Log.SaveCommand.ExecuteAsync(null);
     }
 
-    [RelayCommand(CanExecute = nameof(CanToggleLanguage))]
-    private void ToggleLanguage()
+    [RelayCommand]
+    private Task OpenRepositoryAsync() => _dialogs.OpenUrlAsync(AppInfo.RepositoryUrl);
+
+    [RelayCommand]
+    private Task OpenIssuesAsync() => _dialogs.OpenUrlAsync(new Uri(AppInfo.RepositoryUrl + "/issues"));
+
+    [RelayCommand]
+    private Task OpenLicencesAsync() => _dialogs.OpenUrlAsync(new Uri(AppInfo.RepositoryUrl + "/blob/main/THIRD-PARTY.md"));
+
+    public void ChangeLanguage(AppLanguage language)
     {
-        Loc.Language = Loc.Language == AppLanguage.Russian ? AppLanguage.English : AppLanguage.Russian;
-        _services.Settings.Language = Loc.Language == AppLanguage.Russian ? "ru" : "en";
+        if (IsInstalling || language == Loc.Language) return;
+        Loc.Language = language;
+        _services.Settings.Language = language == AppLanguage.Russian ? "ru" : "en";
         _services.SaveSettings();
         // Most texts are computed on access; the reports and the plan are produced again here.
-        foreach (var item in Distros) item.RefreshCommand.Execute(null);
+        foreach (var item in Systems) item.RefreshCommand.Execute(null);
         if (ArchiveReport is not null || IsVerifying) _ = VerifyArchiveAsync();
-        LanguageChanged?.Invoke();
+        Diagnostics.Show(SelectedSystem);
+        // The view that asked for the change is replaced, so it has to finish its own work first.
+        Dispatcher.UIThread.Post(() => LanguageChanged?.Invoke());
     }
-
-    private bool CanToggleLanguage => !IsInstalling;
 
     public void Dispose()
     {
         _closing.Cancel();
-        foreach (var distro in Distros) distro.CancelDownloadCommand.Execute(null);
+        _clock.Stop();
+        foreach (var system in Systems) system.CancelDownloadCommand.Execute(null);
         Log.Dispose();
     }
 

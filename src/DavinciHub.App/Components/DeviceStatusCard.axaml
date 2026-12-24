@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DavinciHub.App.ViewModels"
+             xmlns:c="using:DavinciHub.App.Controls"
+             xmlns:l="using:DavinciHub.App.Services"
+             x:Class="DavinciHub.App.Components.DeviceStatusCard"
+             x:DataType="vm:MainViewModel">
+  <Border Classes="card" Padding="20,18">
+    <StackPanel Spacing="16">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+        <Panel Width="48" Height="48">
+          <Border Classes="pulse" Classes.success="{Binding Connection.IsGood}" />
+          <Border Classes="tile" Classes.success="{Binding Connection.IsGood}" Classes.warning="{Binding Connection.IsAttention}" Width="48" Height="48">
+            <c:Icon Classes="secondary" Classes.success="{Binding Connection.IsGood}" Classes.warning="{Binding Connection.IsAttention}" Kind="smartphone" Size="22" />
+          </Border>
+        </Panel>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Classes="heading" Text="{Binding Connection.DeviceName}" />
+            <TextBlock Classes="mono small muted" Text="{Binding Connection.DeviceSubtitle}" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock Classes="small secondary" Text="{Binding Connection.Hint}" TextWrapping="Wrap" />
+        </StackPanel>
+        <Panel Grid.Column="2" VerticalAlignment="Center">
+          <Button Classes="secondary" Command="{Binding RebootToFastbootCommand}" IsVisible="{Binding Connection.CanRebootToFastboot}"
+                  Content="{l:T Ru='Перейти в Fastboot', En='Reboot to Fastboot'}" />
+          <Button Classes="secondary" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Settings}" IsVisible="{Binding Connection.NeedsTools}"
+                  Content="{l:T Ru='Указать папку', En='Select directory'}" />
+          <Button Classes="secondary" Command="{Binding InstallSelectedCommand}" IsVisible="{Binding Connection.IsGood}"
+                  Content="{l:T Ru='Установить', En='Install'}" />
+        </Panel>
+      </Grid>
+      <Border Classes="rule" />
+      <c:FlowGrid MinColumnWidth="130" MaxColumns="4" Spacing="14">
+        <StackPanel Spacing="3">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <c:Icon Classes="muted" Kind="usb" Size="14" />
+            <TextBlock Classes="small muted" Text="{l:T Ru='Подключение', En='Connection'}" />
+          </StackPanel>
+          <TextBlock Classes="strong" Text="{Binding Connection.Link}" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Spacing="3">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <c:Icon Classes="muted" Kind="zap" Size="14" />
+            <TextBlock Classes="small muted" Text="{l:T Ru='Режим', En='Mode'}" />
+          </StackPanel>
+          <TextBlock Classes="strong" Text="{Binding Connection.Mode}" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Spacing="3">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <c:Icon Classes="muted" Kind="lock-open" Size="14" />
+            <TextBlock Classes="small muted" Text="{l:T Ru='Загрузчик', En='Bootloader'}" />
+          </StackPanel>
+          <TextBlock Classes="strong" Classes.success="{Binding Connection.IsUnlocked}" Classes.warning="{Binding Connection.IsLocked}" Text="{Binding Connection.Bootloader}" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Spacing="3">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <c:Icon Classes="muted" Kind="shield-check" Size="14" />
+            <TextBlock Classes="small muted" Text="{l:T Ru='Готовность', En='Readiness'}" />
+          </StackPanel>
+          <TextBlock Classes="strong" Classes.success="{Binding Connection.IsGood}" Classes.warning="{Binding Connection.IsAttention}" Text="{Binding Connection.Readiness}" TextWrapping="Wrap" />
+        </StackPanel>
+      </c:FlowGrid>
+    </StackPanel>
+  </Border>
+</UserControl>

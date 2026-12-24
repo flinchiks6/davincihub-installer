@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DavinciHub.App.ViewModels"
+             xmlns:c="using:DavinciHub.App.Controls"
+             xmlns:l="using:DavinciHub.App.Services"
+             x:Class="DavinciHub.App.Components.SystemInfoCard"
+             x:DataType="vm:MainViewModel">
+  <Border Classes="card" Padding="0">
+    <DockPanel>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="20,12,10,12">
+        <c:Icon Classes="secondary" Kind="cpu" Size="17" />
+        <TextBlock Grid.Column="1" Classes="heading" Text="{l:T Ru='Информация о системе', En='System information'}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <Button Grid.Column="2" Classes="ghost" Command="{Binding RecheckCommand}" ToolTip.Tip="{l:T Ru='Опросить телефон заново', En='Read the phone again'}">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <c:Icon Kind="refresh-cw" Size="14" Classes.spin="{Binding IsRechecking}" />
+            <TextBlock Classes="small" Text="{l:T Ru='Проверить', En='Check'}" />
+          </StackPanel>
+        </Button>
+      </Grid>
+      <Border DockPanel.Dock="Top" Classes="rule" />
+      <StackPanel Margin="20,14" Spacing="9">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <TextBlock Classes="secondary" Text="{l:T Ru='Модель', En='Model'}" />
+          <TextBlock Grid.Column="1" Classes="strong" Text="{Binding Connection.Model}" />
+        </Grid>
+        <Border Classes="rule" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <TextBlock Classes="secondary" Text="{l:T Ru='Кодовое имя', En='Codename'}" />
+          <TextBlock Grid.Column="1" Classes="strong" Text="{Binding Connection.Codename}" />
+        </Grid>
+        <Border Classes="rule" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <TextBlock Classes="secondary" Text="{l:T Ru='Архитектура', En='Architecture'}" />
+          <TextBlock Grid.Column="1" Classes="strong" Text="{Binding Connection.Architecture}" />
+        </Grid>
+        <Border Classes="rule" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <TextBlock Classes="secondary" Text="{l:T Ru='Загрузчик', En='Bootloader'}" />
+          <TextBlock Grid.Column="1" Classes="strong" Classes.success="{Binding Connection.IsUnlocked}" Classes.warning="{Binding Connection.IsLocked}" Text="{Binding Connection.Bootloader}" />
+        </Grid>
+        <Border Classes="rule" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <TextBlock Classes="secondary" Text="{l:T Ru='Подключение', En='Connection'}" />
+          <TextBlock Grid.Column="1" Classes="strong" Text="{Binding Connection.Link}" />
+        </Grid>
+      </StackPanel>
+    </DockPanel>
+  </Border>
+</UserControl>

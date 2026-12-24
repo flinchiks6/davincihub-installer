@@ -6,15 +6,16 @@
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <MergeResourceInclude Source="/Themes/Palette.axaml" />
-        <MergeResourceInclude Source="/Themes/Buttons.axaml" />
+        <ResourceInclude Source="/Themes/Palette.axaml" />
+        <ResourceInclude Source="/Themes/Buttons.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>
   <Application.Styles>
     <FluentTheme>
       <FluentTheme.Palettes>
-        <ColorPaletteResources x:Key="Dark" Accent="#F4F4F5" RegionColor="#0B0B0C" />
+        <ColorPaletteResources x:Key="Dark" Accent="#8CCBFF" RegionColor="#09090C" />
+        <ColorPaletteResources x:Key="Light" Accent="#1D6FB8" RegionColor="#F4F5F8" />
       </FluentTheme.Palettes>
     </FluentTheme>
     <StyleInclude Source="/Themes/Styles.axaml" />

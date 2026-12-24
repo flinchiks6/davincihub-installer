@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DavinciHub.App.ViewModels"
+             xmlns:ui="using:DavinciHub.App.Components"
+             xmlns:c="using:DavinciHub.App.Controls"
+             xmlns:l="using:DavinciHub.App.Services"
+             x:Class="DavinciHub.App.Views.DiagnosticsView"
+             x:DataType="vm:MainViewModel">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel MaxWidth="1080" Margin="32,32,32,32" Spacing="20">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Spacing="3">
+          <TextBlock Classes="title" Text="{l:T Ru='Диагностика', En='Diagnostics'}" />
+          <TextBlock Classes="secondary" Text="{Binding Diagnostics.Summary}" TextWrapping="Wrap" />
+        </StackPanel>
+        <Panel Grid.Column="1" VerticalAlignment="Center">
+          <Button Classes="primary" Command="{Binding Diagnostics.RunAllCommand}" IsVisible="{Binding !Diagnostics.IsRunning}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Kind="scan-search" Size="16" />
+              <TextBlock Text="{l:T Ru='Проверить всё', En='Run all tests'}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="secondary" Command="{Binding Diagnostics.StopCommand}" IsVisible="{Binding Diagnostics.IsRunning}" Content="{l:T Ru='Остановить', En='Stop'}" />
+        </Panel>
+      </Grid>
+
+      <StackPanel Spacing="8">
+        <TextBlock Classes="small muted" Text="{l:T Ru='Проверки зависят от выбранной системы', En='The tests depend on the selected system'}" />
+        <ListBox Classes="segments" ItemsSource="{Binding Systems}" SelectedItem="{Binding Diagnostics.System}" IsEnabled="{Binding !Diagnostics.IsRunning}">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="vm:SystemViewModel">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Data="{Binding IconPath}" Foreground="{Binding Accent}" Size="15" />
+                <TextBlock Text="{Binding Name}" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </StackPanel>
+
+      <ItemsControl ItemsSource="{Binding Diagnostics.Groups}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><StackPanel Spacing="20" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:DiagnosticGroupViewModel">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="heading" Text="{Binding Title}" />
+              <Border Classes="card" Padding="0">
+                <ItemsControl ItemsSource="{Binding Items}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:DiagnosticItemViewModel"><ui:DiagnosticItem /></DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Border>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border Classes="card" IsVisible="{Binding Diagnostics.HasReport}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Classes="strong" Text="{l:T Ru='Отчёт готов', En='The report is ready'}" />
+            <TextBlock Classes="small secondary" TextWrapping="Wrap" Text="{l:T Ru='Он содержит серийный номер телефона и пути к файлам. Просмотрите его, прежде чем отправлять.', En='It contains the serial number of the phone and file paths. Read it before sending it to anyone.'}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <TextBlock Classes="small success" Text="{Binding Diagnostics.Notice}" VerticalAlignment="Center" />
+            <Button Classes="secondary" Command="{Binding Diagnostics.OpenReportCommand}" Content="{l:T Ru='Открыть', En='Open'}" />
+            <Button Classes="secondary" Command="{Binding Diagnostics.CopyReportCommand}" Content="{l:T Ru='Копировать', En='Copy'}" />
+            <Button Classes="secondary" Command="{Binding Diagnostics.SaveReportCommand}" Content="{l:T Ru='Сохранить', En='Save'}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <ui:LogPanel DataContext="{Binding Log}" Height="260" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

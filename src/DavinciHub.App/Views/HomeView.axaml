@@ -1,106 +1,66 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:DavinciHub.App.ViewModels"
-             xmlns:v="using:DavinciHub.App.Views"
+             xmlns:ui="using:DavinciHub.App.Components"
              xmlns:c="using:DavinciHub.App.Controls"
              xmlns:l="using:DavinciHub.App.Services"
              x:Class="DavinciHub.App.Views.HomeView"
              x:DataType="vm:MainViewModel">
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-    <StackPanel MaxWidth="860" Margin="36,40,36,32" Spacing="18">
-      <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,0,0,8">
-        <Image Source="/Assets/logo.png" Width="52" Height="52" RenderOptions.BitmapInterpolationMode="HighQuality" />
-        <StackPanel VerticalAlignment="Center" Spacing="2">
-          <TextBlock Classes="title" Text="DavinciHUB Installer" />
-          <TextBlock Classes="secondary" Text="{l:T Ru='Установка Linux на Xiaomi Mi 9T (davinci)', En='Linux installer for Xiaomi Mi 9T (davinci)'}" />
-        </StackPanel>
+    <StackPanel MaxWidth="1080" Margin="32,28,32,32" Spacing="16">
+      <!-- Hero -->
+      <Border Classes="card" Padding="0" Height="256" Background="{DynamicResource HeroBrush}" ClipToBounds="True">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Margin="32,0,0,0" VerticalAlignment="Center" Spacing="6">
+            <TextBlock Classes="display" Text="DavinciHUB" />
+            <TextBlock Text="Your device. Your system. Your choice." FontSize="16" LineHeight="23" FontWeight="Medium" TextWrapping="Wrap" />
+            <TextBlock Classes="secondary" TextWrapping="Wrap" MaxWidth="440" HorizontalAlignment="Left" Margin="0,4,0,12"
+                       Text="{l:T Ru='Установка операционных систем на Xiaomi Mi 9T. Программа проверит архив и телефон, покажет план записи и начнёт только после вашего согласия.', En='Installs operating systems on the Xiaomi Mi 9T. The application verifies the archive and the phone, shows the plan and starts only after you agree.'}" />
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Button Classes="primary" Command="{Binding InstallSelectedCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{l:T Ru='Начать установку', En='Start installation'}" />
+              <c:Icon Kind="arrow-right" Size="16" />
+            </StackPanel>
+          </Button>
+              <Button Classes="secondary" Command="{Binding PickZipCommand}" Content="{l:T Ru='Выбрать ZIP', En='Select ZIP'}" />
+            </StackPanel>
+          </StackPanel>
+          <!-- The lower part of the phone is cut off by the card, the raised camera stays visible. -->
+          <Canvas Grid.Column="1" Width="300" IsHitTestVisible="False">
+            <Border Canvas.Left="-60" Canvas.Top="-60" Width="400" Height="400" Background="{DynamicResource HeroGlowBrush}" />
+            <Image Canvas.Left="0" Canvas.Top="22" Width="266" Source="/Assets/phone.png" RenderOptions.BitmapInterpolationMode="HighQuality"
+                   AutomationProperties.Name="Xiaomi Mi 9T" />
+          </Canvas>
+        </Grid>
+      </Border>
+
+      <ui:DeviceStatusCard />
+
+      <StackPanel Spacing="12" Margin="0,8,0,0">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Classes="ghost" Margin="0,-4,-6,-4" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Systems}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{l:T Ru='Все системы', En='All systems'}" />
+              <c:Icon Kind="chevron-right" Size="14" />
+            </StackPanel>
+          </Button>
+          <TextBlock Classes="heading" Text="{l:T Ru='Операционные системы', En='Operating systems'}" VerticalAlignment="Center" />
+        </DockPanel>
+        <ItemsControl ItemsSource="{Binding Systems}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><c:FlowGrid MinColumnWidth="310" MaxColumns="2" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:SystemViewModel"><ui:OperatingSystemCard /></DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
       </StackPanel>
 
-      <!-- Phone -->
-      <Border Classes="card">
-        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
-          <Border Classes="tile"><c:Icon Kind="smartphone" Size="20" /></Border>
-          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-            <StackPanel Orientation="Horizontal" Spacing="9">
-              <Border Classes="dot" Classes.success="{Binding Connection.IsGood}" Classes.warning="{Binding Connection.IsAttention}" />
-              <TextBlock Classes="strong" Text="{Binding Connection.Title}" />
-            </StackPanel>
-            <TextBlock Classes="small secondary" Text="{Binding Connection.Detail}" TextWrapping="Wrap"
-                       IsVisible="{Binding Connection.Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-          </StackPanel>
-          <Panel Grid.Column="2" VerticalAlignment="Center">
-            <Button Classes="secondary" Command="{Binding RebootToFastbootCommand}" IsVisible="{Binding Connection.CanRebootToFastboot}"
-                    Content="{l:T Ru='Перезагрузить в Fastboot', En='Reboot to Fastboot'}" />
-            <Button Classes="secondary" Command="{Binding PickToolsCommand}" IsVisible="{Binding Connection.NeedsTools}"
-                    Content="{l:T Ru='Указать папку', En='Select directory'}" />
-          </Panel>
-        </Grid>
-      </Border>
-
-      <!-- Distributions -->
-      <ItemsControl ItemsSource="{Binding Distros}" Margin="-6,0">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate DataType="vm:DistroViewModel">
-            <Button Classes="option" Classes.selected="{Binding IsSelected}" Margin="6,0,6,12"
-                    Command="{Binding $parent[v:HomeView].((vm:MainViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}">
-              <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                  <c:Icon Data="{Binding IconPath}" Size="24" />
-                  <TextBlock Grid.Column="1" Classes="heading" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                  <c:Icon Grid.Column="2" Kind="check" Size="17" IsVisible="{Binding IsSelected}" />
-                </Grid>
-                <TextBlock Grid.Row="1" Classes="secondary" Text="{Binding Description}" TextWrapping="Wrap" />
-                <StackPanel Grid.Row="3" Spacing="8" Margin="0,6,0,0">
-                  <Border Height="1" Background="{DynamicResource LineStrongBrush}" Opacity="0.7" />
-                  <Panel>
-                    <StackPanel Orientation="Horizontal" Spacing="14" IsVisible="{Binding HasRelease}">
-                      <TextBlock Classes="small" Text="{Binding Version}" />
-                      <TextBlock Classes="small muted" Text="{Binding ReleaseDate}" />
-                      <TextBlock Classes="small muted" Text="{Binding ArchiveSize}" />
-                    </StackPanel>
-                    <TextBlock Classes="small muted" IsVisible="{Binding !HasRelease}"
-                               Text="{l:T Ru='Публичного релиза нет', En='No public release'}" />
-                  </Panel>
-                  <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding IsLocked}">
-                    <c:Icon Classes="warning" Kind="lock" Size="14" VerticalAlignment="Center" />
-                    <TextBlock Classes="small warning" Text="{l:T Ru='Прошивка отключена, доступна проверка архива', En='Flashing disabled, archive verification available'}" />
-                  </StackPanel>
-                </StackPanel>
-              </Grid>
-            </Button>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-
-      <!-- ZIP -->
-      <Border Classes="card" Margin="0,-12,0,0">
-        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
-          <Border Classes="tile"><c:Icon Kind="file-archive" Size="20" /></Border>
-          <Panel Grid.Column="1" VerticalAlignment="Center">
-            <StackPanel Spacing="2" IsVisible="{Binding !HasZip}">
-              <TextBlock Classes="strong" Text="{l:T Ru='Локальный архив', En='Local archive'}" />
-              <TextBlock Classes="small secondary" TextWrapping="Wrap"
-                         Text="{l:T Ru='Перетащите ZIP в окно или выберите файл. Распаковывать его не нужно.', En='Drop a ZIP on the window or select a file. There is no need to extract it.'}" />
-            </StackPanel>
-            <StackPanel Spacing="2" IsVisible="{Binding HasZip}">
-              <TextBlock Classes="strong" Text="{Binding ZipName}" TextTrimming="CharacterEllipsis" />
-              <TextBlock Classes="small secondary" Text="{Binding ArchiveSummary}" />
-            </StackPanel>
-          </Panel>
-          <Button Grid.Column="2" Classes="secondary" VerticalAlignment="Center" Command="{Binding PickZipCommand}"
-                  Content="{l:T Ru='Выбрать ZIP', En='Select ZIP'}" />
-        </Grid>
-      </Border>
-
-      <Button Classes="primary" HorizontalAlignment="Right" Command="{Binding ContinueCommand}">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <TextBlock Text="{Binding ContinueText}" />
-          <c:Icon Kind="arrow-right" Size="16" VerticalAlignment="Center" />
-        </StackPanel>
-      </Button>
+      <c:FlowGrid MinColumnWidth="310" MaxColumns="2" Margin="0,8,0,0">
+        <ui:SystemInfoCard Height="268" />
+        <ui:ActivityLog Height="268" />
+      </c:FlowGrid>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

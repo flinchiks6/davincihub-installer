@@ -14,7 +14,7 @@ public sealed record PlannedStep(int Number, StepAction Action, string Partition
 /// <summary>What exactly will be done, built from the scenario and the verified archive. The archive itself cannot add steps.</summary>
 public sealed class InstallPlan
 {
-    private InstallPlan(DistroProfile profile, VerificationReport archive, IReadOnlyList<PlannedStep> steps)
+    private InstallPlan(OsProfile profile, VerificationReport archive, IReadOnlyList<PlannedStep> steps)
     {
         Profile = profile;
         Archive = archive;
@@ -23,7 +23,7 @@ public sealed class InstallPlan
         Fingerprint = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
     }
 
-    public DistroProfile Profile { get; }
+    public OsProfile Profile { get; }
     public VerificationReport Archive { get; }
     public IReadOnlyList<PlannedStep> Steps { get; }
 
@@ -32,14 +32,14 @@ public sealed class InstallPlan
 
     public bool ErasesUserData => Steps.Any(s => s.Partition == "userdata");
 
-    public static InstallPlan Create(DistroProfile profile, VerificationReport archive)
+    public static InstallPlan Create(OsProfile profile, VerificationReport archive)
     {
         if (!profile.Scenario.IsVerified)
             throw new InstallerException(profile.Scenario.LockReason?.ToString() ?? Loc.T("Сценарий установки не подтверждён.", "The installation scenario is not confirmed."));
         if (!archive.IsValid)
             throw new InstallerException(Loc.T("Архив не прошёл проверку.", "The archive failed verification."));
         if (archive.ProfileId != profile.Id)
-            throw new InstallerException(Loc.T("Архив проверен для другого дистрибутива.", "The archive was verified for another distribution."));
+            throw new InstallerException(Loc.T("Архив проверен для другой системы.", "The archive was verified for another system."));
 
         var steps = profile.Scenario.Steps.Select((step, index) =>
         {

@@ -53,6 +53,11 @@ public sealed class WindowDialogService(Func<TopLevel?> topLevel) : IDialogServi
         if (topLevel() is { } window) await window.Launcher.LaunchFileInfoAsync(new FileInfo(path));
     }
 
+    public async Task OpenDirectoryAsync(string path)
+    {
+        if (topLevel() is { } window) await window.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(path));
+    }
+
     public async Task OpenUrlAsync(Uri url)
     {
         if (topLevel() is { } window) await window.Launcher.LaunchUriAsync(url);

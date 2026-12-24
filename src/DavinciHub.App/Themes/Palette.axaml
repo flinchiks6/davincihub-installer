@@ -1,35 +1,110 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- Graphite surfaces, white type, colour only for status. -->
-  <SolidColorBrush x:Key="BackgroundBrush" Color="#0B0B0C" />
-  <SolidColorBrush x:Key="SidebarBrush" Color="#0F0F11" />
-  <SolidColorBrush x:Key="SurfaceBrush" Color="#141416" />
-  <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#1A1A1D" />
-  <SolidColorBrush x:Key="SurfaceActiveBrush" Color="#212125" />
-  <SolidColorBrush x:Key="LineBrush" Color="#242428" />
-  <SolidColorBrush x:Key="LineStrongBrush" Color="#34343A" />
-  <SolidColorBrush x:Key="TextBrush" Color="#F4F4F5" />
-  <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A6A6AE" />
-  <SolidColorBrush x:Key="TextMutedBrush" Color="#7F7F88" />
-  <SolidColorBrush x:Key="PrimaryBrush" Color="#F4F4F5" />
-  <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#FFFFFF" />
-  <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#D4D4D8" />
-  <SolidColorBrush x:Key="OnPrimaryBrush" Color="#0B0B0C" />
-  <SolidColorBrush x:Key="SuccessBrush" Color="#4CC38A" />
-  <SolidColorBrush x:Key="WarningBrush" Color="#E2A84B" />
-  <SolidColorBrush x:Key="ErrorBrush" Color="#F2676B" />
-  <SolidColorBrush x:Key="DangerBrush" Color="#D9383E" />
-  <SolidColorBrush x:Key="DangerHoverBrush" Color="#E5484D" />
-  <SolidColorBrush x:Key="ErrorSurfaceBrush" Color="#1F1315" />
-  <SolidColorBrush x:Key="ErrorLineBrush" Color="#43212A" />
-  <SolidColorBrush x:Key="WarningSurfaceBrush" Color="#1C1811" />
-  <SolidColorBrush x:Key="WarningLineBrush" Color="#3D331F" />
-  <SolidColorBrush x:Key="ScrimBrush" Color="#B3000000" />
+  <!--
+    One set of names for both themes. Surfaces go from Background through Surface (sidebar, insets) to Card.
+    Accent is for the current choice and the main action, the other colours only for status.
+  -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="BackgroundBrush" Color="#09090C" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#111116" />
+      <SolidColorBrush x:Key="SidebarBrush" Color="#CC111116" />
+      <SolidColorBrush x:Key="CardBrush" Color="#17171E" />
+      <SolidColorBrush x:Key="CardHoverBrush" Color="#1C1C25" />
+      <SolidColorBrush x:Key="HoverBrush" Color="#0FFFFFFF" />
+      <SolidColorBrush x:Key="ActiveBrush" Color="#1AFFFFFF" />
+      <SolidColorBrush x:Key="LineBrush" Color="#14FFFFFF" />
+      <SolidColorBrush x:Key="LineStrongBrush" Color="#29FFFFFF" />
+      <SolidColorBrush x:Key="TextBrush" Color="#F4F4F6" />
+      <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A6A6B2" />
+      <SolidColorBrush x:Key="TextMutedBrush" Color="#92929F" />
+
+      <SolidColorBrush x:Key="AccentBrush" Color="#8CCBFF" />
+      <SolidColorBrush x:Key="AccentHoverBrush" Color="#A9D9FF" />
+      <SolidColorBrush x:Key="AccentPressedBrush" Color="#74B9F2" />
+      <SolidColorBrush x:Key="OnAccentBrush" Color="#07141F" />
+      <SolidColorBrush x:Key="AccentSoftBrush" Color="#1F8CCBFF" />
+      <SolidColorBrush x:Key="AccentLineBrush" Color="#598CCBFF" />
+
+      <SolidColorBrush x:Key="SuccessBrush" Color="#63CDA0" />
+      <SolidColorBrush x:Key="SuccessSoftBrush" Color="#1F63CDA0" />
+      <SolidColorBrush x:Key="WarningBrush" Color="#E3B363" />
+      <SolidColorBrush x:Key="WarningSoftBrush" Color="#17E3B363" />
+      <SolidColorBrush x:Key="WarningLineBrush" Color="#40E3B363" />
+      <SolidColorBrush x:Key="ErrorBrush" Color="#F07B7F" />
+      <SolidColorBrush x:Key="ErrorSoftBrush" Color="#17F07B7F" />
+      <SolidColorBrush x:Key="ErrorLineBrush" Color="#40F07B7F" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#C93B42" />
+      <SolidColorBrush x:Key="DangerHoverBrush" Color="#D64950" />
+      <SolidColorBrush x:Key="ScrimBrush" Color="#B3050507" />
+
+      <RadialGradientBrush x:Key="AmbientBrush" Center="85%,0%" GradientOrigin="85%,0%" RadiusX="70%" RadiusY="60%">
+        <GradientStop Offset="0" Color="#1A6FB6F2" />
+        <GradientStop Offset="1" Color="#006FB6F2" />
+      </RadialGradientBrush>
+      <LinearGradientBrush x:Key="HeroBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#17171E" />
+        <GradientStop Offset="0.55" Color="#171C27" />
+        <GradientStop Offset="1" Color="#1B2C40" />
+      </LinearGradientBrush>
+      <RadialGradientBrush x:Key="HeroGlowBrush" Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
+        <GradientStop Offset="0" Color="#478CCBFF" />
+        <GradientStop Offset="1" Color="#008CCBFF" />
+      </RadialGradientBrush>
+      <BoxShadows x:Key="CardShadow">0 1 2 0 #40000000</BoxShadows>
+      <BoxShadows x:Key="RaisedShadow">0 14 34 -14 #99000000</BoxShadows>
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="BackgroundBrush" Color="#F4F5F8" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#EDEFF4" />
+      <SolidColorBrush x:Key="SidebarBrush" Color="#CCFBFBFD" />
+      <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="CardHoverBrush" Color="#FBFCFE" />
+      <SolidColorBrush x:Key="HoverBrush" Color="#0A14141A" />
+      <SolidColorBrush x:Key="ActiveBrush" Color="#1214141A" />
+      <SolidColorBrush x:Key="LineBrush" Color="#1414141A" />
+      <SolidColorBrush x:Key="LineStrongBrush" Color="#2914141A" />
+      <SolidColorBrush x:Key="TextBrush" Color="#16161C" />
+      <SolidColorBrush x:Key="TextSecondaryBrush" Color="#565663" />
+      <SolidColorBrush x:Key="TextMutedBrush" Color="#686875" />
+
+      <SolidColorBrush x:Key="AccentBrush" Color="#1D6FB8" />
+      <SolidColorBrush x:Key="AccentHoverBrush" Color="#2A7EC9" />
+      <SolidColorBrush x:Key="AccentPressedBrush" Color="#175C9A" />
+      <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="AccentSoftBrush" Color="#171D6FB8" />
+      <SolidColorBrush x:Key="AccentLineBrush" Color="#591D6FB8" />
+
+      <SolidColorBrush x:Key="SuccessBrush" Color="#177A4E" />
+      <SolidColorBrush x:Key="SuccessSoftBrush" Color="#17177A4E" />
+      <SolidColorBrush x:Key="WarningBrush" Color="#8C5A00" />
+      <SolidColorBrush x:Key="WarningSoftBrush" Color="#14B87A00" />
+      <SolidColorBrush x:Key="WarningLineBrush" Color="#408C5A00" />
+      <SolidColorBrush x:Key="ErrorBrush" Color="#BE3038" />
+      <SolidColorBrush x:Key="ErrorSoftBrush" Color="#0FBE3038" />
+      <SolidColorBrush x:Key="ErrorLineBrush" Color="#40BE3038" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#C5333B" />
+      <SolidColorBrush x:Key="DangerHoverBrush" Color="#B32B33" />
+      <SolidColorBrush x:Key="ScrimBrush" Color="#99E9EBF0" />
+
+      <RadialGradientBrush x:Key="AmbientBrush" Center="85%,0%" GradientOrigin="85%,0%" RadiusX="70%" RadiusY="60%">
+        <GradientStop Offset="0" Color="#2E8CC6F5" />
+        <GradientStop Offset="1" Color="#008CC6F5" />
+      </RadialGradientBrush>
+      <LinearGradientBrush x:Key="HeroBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#FFFFFF" />
+        <GradientStop Offset="0.55" Color="#F3F8FE" />
+        <GradientStop Offset="1" Color="#DCEBFA" />
+      </LinearGradientBrush>
+      <RadialGradientBrush x:Key="HeroGlowBrush" Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
+        <GradientStop Offset="0" Color="#66A9D5FA" />
+        <GradientStop Offset="1" Color="#00A9D5FA" />
+      </RadialGradientBrush>
+      <BoxShadows x:Key="CardShadow">0 1 2 0 #0D1B2A3D</BoxShadows>
+      <BoxShadows x:Key="RaisedShadow">0 14 30 -14 #331B2A3D</BoxShadows>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
 
   <FontFamily x:Key="MonoFont">avares://DavinciHUB-Installer/Assets/Fonts#JetBrains Mono NL</FontFamily>
-
-  <!-- The accent is white, so the check mark must be dark. -->
-  <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#0B0B0C" />
-  <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#0B0B0C" />
-  <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#0B0B0C" />
 </ResourceDictionary>

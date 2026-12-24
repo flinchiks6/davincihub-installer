@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DavinciHub.App.ViewModels"
+             xmlns:ui="using:DavinciHub.App.Components"
+             xmlns:c="using:DavinciHub.App.Controls"
+             x:Class="DavinciHub.App.Components.InstallationProgress"
+             x:DataType="vm:MainViewModel">
+  <Border Classes="card" Padding="24,20">
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="28">
+      <Panel Width="168" Height="168" VerticalAlignment="Center">
+        <Border Background="{DynamicResource HeroGlowBrush}" Opacity="0.55" />
+        <c:ProgressRing Value="{Binding InstallFraction}" Thickness="8" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Classes="display" Text="{Binding PercentText}" FontSize="34" HorizontalAlignment="Center" />
+          <TextBlock Classes="mono small muted" Text="{Binding Elapsed}" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Panel>
+      <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="12">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="heading" Text="{Binding InstallStage}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Classes="small secondary" Text="{Binding InstallActivity}" TextTrimming="CharacterEllipsis" MinHeight="17" />
+        </StackPanel>
+        <Border Grid.Row="1" Classes="rule" />
+        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+          <ui:StageListView x:Name="List" Items="{Binding Stages}" Margin="0,0,12,0" />
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

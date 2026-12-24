@@ -9,6 +9,15 @@ public sealed class AppSettings
     public string? Language { get; set; }
     public string? PlatformToolsDirectory { get; set; }
 
+    /// <summary>"dark", "light" or "system"; anything else means dark.</summary>
+    public string? Theme { get; set; }
+
+    /// <summary>See <see cref="AppPaths.WorkingDirectory"/>.</summary>
+    public string? WorkingDirectory { get; set; }
+    public bool SaveLogs { get; set; } = true;
+    public bool DetailedLog { get; set; }
+    public bool CheckForUpdates { get; set; } = true;
+
     public static AppSettings Load(string path)
     {
         try

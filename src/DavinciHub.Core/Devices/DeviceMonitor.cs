@@ -11,6 +11,9 @@ public sealed class DeviceMonitor(FastbootClient fastboot, AdbClient adb)
 {
     private ConnectionState _last = new(ConnectionKind.Searching);
 
+    /// <summary>Makes the next poll read every variable from the phone again.</summary>
+    public void Forget() => _last = new ConnectionState(ConnectionKind.Searching);
+
     public async Task<ConnectionState> PollAsync(CancellationToken ct)
     {
         try

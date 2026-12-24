@@ -35,24 +35,24 @@ public sealed class Sandbox : IDisposable
     public AppPaths Paths { get; }
     public SessionLog Log { get; } = new();
 
-    public static DistroCatalog Catalog { get; } = DistroCatalog.Load(DistroCatalog.DefaultDirectory);
-    public static DistroProfile Ubuntu => Catalog.Profiles.Single(p => p.Id == "ubuntu-davinci-gnome");
-    public static DistroProfile Arch => Catalog.Profiles.Single(p => p.Id == "arch-davinci-kde");
+    public static OsCatalog Catalog { get; } = OsCatalog.Load(OsCatalog.DefaultDirectory);
+    public static OsProfile Ubuntu => Catalog.Profiles.Single(p => p.Id == "ubuntu-davinci-gnome");
+    public static OsProfile Arch => Catalog.Profiles.Single(p => p.Id == "arch-davinci-kde");
 
-    /// <summary>A profile whose steps are not confirmed yet, as a new distribution starts out.</summary>
-    public static DistroProfile Locked => DistroCatalog.Parse(File.ReadAllText(Path.Combine(DistroCatalog.DefaultDirectory, "arch-davinci-kde", "distro.json")), LockedScenario);
+    /// <summary>A profile whose steps are not confirmed yet, as a new system starts out.</summary>
+    public static OsProfile Locked => OsCatalog.Parse(File.ReadAllText(Path.Combine(OsCatalog.DefaultDirectory, "arch-davinci-kde", "system.json")), LockedScenario);
 
     private const string LockedScenario = """
-        { "schema": 1, "status": "locked", "lockReason": { "ru": "Сценарий не подтверждён.", "en": "The scenario is not confirmed." }, "source": null, "steps": [] }
+        { "schema": 1, "method": "fastboot-images", "status": "locked", "lockReason": { "ru": "Сценарий не подтверждён.", "en": "The scenario is not confirmed." }, "source": null, "steps": [] }
         """;
 
     /// <summary>Copies the shipped profiles and locks the Arch one.</summary>
     public string LockedCatalog()
     {
-        var target = Path.Combine(Root, "distros");
-        foreach (var file in Directory.GetFiles(DistroCatalog.DefaultDirectory, "*.json", SearchOption.AllDirectories))
+        var target = Path.Combine(Root, "systems");
+        foreach (var file in Directory.GetFiles(OsCatalog.DefaultDirectory, "*.json", SearchOption.AllDirectories))
         {
-            var copy = Path.Combine(target, Path.GetRelativePath(DistroCatalog.DefaultDirectory, file));
+            var copy = Path.Combine(target, Path.GetRelativePath(OsCatalog.DefaultDirectory, file));
             Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
             File.Copy(file, copy);
         }
@@ -67,7 +67,7 @@ public sealed class Sandbox : IDisposable
         return firmware.Write(Path.Combine(Root, name));
     }
 
-    public Task<VerificationReport> VerifyAsync(string zip, DistroProfile? profile = null) =>
+    public Task<VerificationReport> VerifyAsync(string zip, OsProfile? profile = null) =>
         new ArchiveVerifier(Paths.Work).VerifyAsync(zip, profile ?? Ubuntu, [], Log, null, null, CancellationToken.None);
 
     public FastbootClient Fastboot(IProcessRunner runner, string? tools = null) =>
@@ -79,11 +79,11 @@ public sealed class Sandbox : IDisposable
         return new InstallEngine(fastboot, new DeviceInspector(fastboot), Paths);
     }
 
-    public AppServices Services(IProcessRunner runner, HttpMessageHandler http, string? distros = null)
+    public AppServices Services(IProcessRunner runner, HttpMessageHandler http, string? systems = null, string language = "en")
     {
         Directory.CreateDirectory(Paths.Data);
-        File.WriteAllText(Paths.SettingsFile, """{"Language":"en"}""");
-        return new AppServices(Paths, distros ?? DistroCatalog.DefaultDirectory, new HttpClient(http), runner, PlatformAdapter.Current, Tools);
+        File.WriteAllText(Paths.SettingsFile, $$"""{"Language":"{{language}}"}""");
+        return new AppServices(Paths, systems ?? OsCatalog.DefaultDirectory, new HttpClient(http), runner, PlatformAdapter.Current, Tools);
     }
 
     public void Dispose()
@@ -181,6 +181,9 @@ public sealed class Firmware
 public sealed class FakeFastboot : IProcessRunner
 {
     public string? Serial { get; set; } = "7a1b2c3d";
+
+    /// <summary>Serial number of a phone that is running Android.</summary>
+    public string? Android { get; set; }
     public string Product { get; set; } = "davinci";
     public string Unlocked { get; set; } = "yes";
     public string CacheSize { get; set; } = "0x18000000";
@@ -196,7 +199,17 @@ public sealed class FakeFastboot : IProcessRunner
     public async Task<ProcessResult> RunAsync(string fileName, IReadOnlyList<string> arguments, ProcessOptions? options = null, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        if (Path.GetFileNameWithoutExtension(fileName) == "adb") return Result(options, 0, "List of devices attached");
+        if (Path.GetFileNameWithoutExtension(fileName) == "adb" && arguments[0] == "-s")
+        {
+            if (arguments[1] != Android) return Result(options, 1, $"error: device '{arguments[1]}' not found");
+            if (arguments[2] == "shell") return Result(options, 0, "davinci");
+            if (arguments[2] != "reboot" || arguments[3] != "bootloader") throw new InvalidOperationException("Unexpected command: " + string.Join(' ', arguments));
+            (Serial, Android) = (Android, null);
+            return Result(options, 0);
+        }
+        if (Path.GetFileNameWithoutExtension(fileName) == "adb")
+            return arguments[0] == "devices" ? Result(options, 0, Android is null ? ["List of devices attached"] : ["List of devices attached", $"{Android}\tdevice"])
+                : Result(options, 0, "Android Debug Bridge version 1.0.41", "Version 37.0.3-14312041");
 
         if (arguments[0] != "-s")
             return arguments[0] switch
@@ -268,8 +281,9 @@ public sealed class FakeHttp(Func<HttpRequestMessage, HttpResponseMessage> answe
         return Task.FromResult(answer(request));
     }
 
-    /// <summary>GitHub with the releases of both distributions as they were published.</summary>
-    public static FakeHttp GitHub() => new(request =>
+    /// <summary>GitHub with the releases of both systems as they were published.</summary>
+    /// <param name="newestVersion">The latest release of this application; without it the page answers 404 like a private repository.</param>
+    public static FakeHttp GitHub(string? newestVersion = null) => new(request =>
     {
         var file = request.RequestUri!.AbsolutePath switch
         {
@@ -277,6 +291,11 @@ public sealed class FakeHttp(Func<HttpRequestMessage, HttpResponseMessage> answe
             "/repos/flinchiks6/Arch-Davinci/releases" => "arch-releases.json",
             _ => null
         };
+        if (newestVersion is not null && request.RequestUri.AbsolutePath == $"/repos/{AppInfo.Repository}/releases/latest")
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent($$"""{"tag_name":"v{{newestVersion}}","html_url":"https://github.com/{{AppInfo.Repository}}/releases/tag/v{{newestVersion}}"}""")
+            };
         return file is null
             ? new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("""{"message":"Not Found"}""") }
             : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, file))) };

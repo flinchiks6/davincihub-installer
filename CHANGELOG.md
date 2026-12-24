@@ -2,6 +2,36 @@
 
 The section of a version becomes the description of its GitHub Release.
 
+## 2.0.0
+
+### Русский
+
+Новый интерфейс. Установщик стал платформой для разных операционных систем Xiaomi Mi 9T (`davinci`).
+
+- Новые главная, страницы систем и версий, диагностика, настройки и «О программе». Тёмная и светлая темы.
+- Состояние телефона всегда на виду: подключение, режим, загрузчик и готовность к установке.
+- Установка разбита на семь шагов. Подготовку можно прервать и продолжить с любой страницы.
+- Диагностика проверяет ADB, Fastboot, место на диске, телефон и образ и собирает отчёт в один файл. На телефон ничего не записывает.
+- В настройках: рабочая папка, журналы и проверка обновлений.
+- Порядок записи и проверки перед установкой не изменились.
+- В командной строке `--distro` теперь называется `--system`; старое имя тоже работает.
+
+**Какой файл скачать:** `linux-x64.tar.gz` для Linux, `win-x64.zip` для Windows 10 и 11. Рядом лежат контрольные суммы SHA-256.
+
+### English
+
+A new interface. The installer is now a platform for different operating systems on the Xiaomi Mi 9T (`davinci`).
+
+- New home, system, version, diagnostics, settings and about pages, in a dark and a light theme.
+- The state of the phone is always in view: connection, mode, bootloader and readiness.
+- Installation has seven steps. You can leave the preparation and continue it from any page.
+- Diagnostics tests ADB, Fastboot, disk space, the phone and the image and collects a report in one file. It never writes to the phone.
+- Settings contain the working directory, the logs and the update check.
+- The order of writing and the checks before the installation have not changed.
+- On the command line `--distro` is now called `--system`; the old name still works.
+
+**Which file to download:** `linux-x64.tar.gz` for Linux, `win-x64.zip` for Windows 10 and 11. SHA-256 checksums are next to them.
+
 ## 1.1.0
 
 ### Русский

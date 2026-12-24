@@ -32,13 +32,27 @@ public sealed class SessionLog : IDisposable
 
     public SessionLog(string? directory = null)
     {
-        if (directory is null) return;
+        if (directory is not null) StartFile(directory);
+    }
+
+    public string? FilePath { get; private set; }
+
+    public event Action<LogEntry>? EntryAdded;
+
+    /// <summary>Starts writing to a new file in the directory. Entries logged before are written first.</summary>
+    public void StartFile(string directory)
+    {
         try
         {
-            Directory.CreateDirectory(directory);
-            FilePath = Path.Combine(directory, $"davincihub-{DateTime.Now.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture)}.txt");
-            _writer = new StreamWriter(new FileStream(FilePath, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite), new UTF8Encoding(false)) { AutoFlush = true };
-            _writer.WriteLine(Header());
+            lock (_gate)
+            {
+                if (_writer is not null) return;
+                Directory.CreateDirectory(directory);
+                FilePath = Path.Combine(directory, $"davincihub-{DateTime.Now.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture)}.txt");
+                _writer = new StreamWriter(new FileStream(FilePath, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite), new UTF8Encoding(false)) { AutoFlush = true };
+                _writer.WriteLine(Header());
+                foreach (var entry in _entries) _writer.WriteLine(entry);
+            }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -47,9 +61,16 @@ public sealed class SessionLog : IDisposable
         }
     }
 
-    public string? FilePath { get; private set; }
-
-    public event Action<LogEntry>? EntryAdded;
+    /// <summary>Stops writing to disk. The file written so far is kept, and the log stays complete in memory.</summary>
+    public void StopFile()
+    {
+        lock (_gate)
+        {
+            _writer?.Dispose();
+            _writer = null;
+            FilePath = null;
+        }
+    }
 
     public void Info(string message) => Write(LogLevel.Info, message);
     public void Detail(string message) => Write(LogLevel.Info, message, true);

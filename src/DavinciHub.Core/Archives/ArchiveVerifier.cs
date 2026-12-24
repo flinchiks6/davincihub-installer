@@ -20,11 +20,11 @@ public sealed class ArchiveVerifier(string workDirectory)
     private const long MaxChecksumFile = 1 << 20;
     private const int BufferSize = 1 << 20;
 
-    public Task<VerificationReport> VerifyAsync(string zipPath, DistroProfile profile, IReadOnlyList<ReleaseInfo> knownReleases,
+    public Task<VerificationReport> VerifyAsync(string zipPath, OsProfile profile, IReadOnlyList<ReleaseInfo> knownReleases,
         SessionLog log, Action<CheckResult>? onCheck, IProgress<double>? progress, CancellationToken ct) =>
         Task.Run(() => Verify(zipPath, profile, knownReleases, log, onCheck, progress, ct), ct);
 
-    private VerificationReport Verify(string zipPath, DistroProfile profile, IReadOnlyList<ReleaseInfo> knownReleases,
+    private VerificationReport Verify(string zipPath, OsProfile profile, IReadOnlyList<ReleaseInfo> knownReleases,
         SessionLog log, Action<CheckResult>? onCheck, IProgress<double>? progress, CancellationToken ct)
     {
         var checks = new CheckList(result =>
@@ -108,7 +108,7 @@ public sealed class ArchiveVerifier(string workDirectory)
     private static string Printable(string name) =>
         new(name.Take(120).Select(c => char.IsControl(c) ? '?' : c).ToArray());
 
-    private static Dictionary<string, ZipArchiveEntry> LocateFiles(ZipArchiveEntry[] entries, DistroProfile profile, CheckList checks)
+    private static Dictionary<string, ZipArchiveEntry> LocateFiles(ZipArchiveEntry[] entries, OsProfile profile, CheckList checks)
     {
         var located = new Dictionary<string, ZipArchiveEntry>(StringComparer.Ordinal);
         foreach (var file in profile.Archive.Files)
@@ -144,7 +144,7 @@ public sealed class ArchiveVerifier(string workDirectory)
     }
 
     /// <summary>Returns expected hashes keyed by the entry's full name, or null when the archive has no usable list.</summary>
-    private static Dictionary<string, string>? ReadChecksums(ZipArchiveEntry[] entries, DistroProfile profile, Dictionary<string, ZipArchiveEntry> located, CheckList checks)
+    private static Dictionary<string, string>? ReadChecksums(ZipArchiveEntry[] entries, OsProfile profile, Dictionary<string, ZipArchiveEntry> located, CheckList checks)
     {
         var rules = profile.Archive.Checksums;
         const string id = "sums";
@@ -211,7 +211,7 @@ public sealed class ArchiveVerifier(string workDirectory)
     }
 
     /// <summary>One streaming pass over every entry: proves it can be extracted, checks CRC and SHA-256, and inspects the images.</summary>
-    private static void ReadContents(ZipArchiveEntry[] entries, DistroProfile profile, Dictionary<string, ZipArchiveEntry> located,
+    private static void ReadContents(ZipArchiveEntry[] entries, OsProfile profile, Dictionary<string, ZipArchiveEntry> located,
         Dictionary<string, string>? sums, CheckList checks, List<VerifiedImage> images, IProgress<double>? progress, SessionLog log, CancellationToken ct)
     {
         var integrityTitle = Loc.T("Распаковка и CRC", "Extraction and CRC");
@@ -288,7 +288,7 @@ public sealed class ArchiveVerifier(string workDirectory)
             if (rules.Formats.Count > 0 && (inspector.Format is not { } format || !rules.Formats.Contains(format)))
                 incompatible.Add(Loc.T($"{rules.Name}: неожиданный формат образа", $"{rules.Name}: unexpected image format"));
             incompatible.AddRange(rules.MustContain.Where(m => !inspector.Contains(m)).Select(m => Loc.T($"{rules.Name}: нет признака «{m}»", $"{rules.Name}: marker \"{m}\" not found")));
-            suspicious.AddRange(rules.ShouldContain.Where(m => !inspector.Contains(m)).Select(m => Loc.T($"{rules.Name}: нет признака «{m}», возможно, это другой дистрибутив", $"{rules.Name}: marker \"{m}\" not found, this may be another distribution")));
+            suspicious.AddRange(rules.ShouldContain.Where(m => !inspector.Contains(m)).Select(m => Loc.T($"{rules.Name}: нет признака «{m}», возможно, это другая система", $"{rules.Name}: marker \"{m}\" not found, this may be another system")));
         }
 
         checks.Set("integrity", integrityTitle, CheckStatus.Passed, Loc.T("Все файлы распаковываются, CRC совпадает", "Every file can be extracted, CRC matches"));
