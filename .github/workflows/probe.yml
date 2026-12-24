@@ -6,53 +6,20 @@ permissions:
   contents: read
   checks: write
 jobs:
-  arch:
+  ssh:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     env:
       GITHUB_TOKEN: ${{ github.token }}
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with: { global-json-file: global.json }
       - run: |
-          export DAVINCIHUB_SCREENSHOTS=$PWD/shots
-          scripts/test.sh > out.txt 2>&1
-      - if: always()
-        run: python3 .github/scripts/report.py tests out.txt
-      - if: always()
-        run: pip install -q --break-system-packages pillow; python3 .github/scripts/shots.py shots
-      - if: always()
-        run: |
-          {
-          df -h . /tmp
-          z=/tmp/Arch-Davinci-0.1.0.zip
-          env -u GITHUB_TOKEN -u GH_TOKEN curl -sSfL -o $z https://github.com/flinchiks6/Arch-Davinci/releases/download/arch-davinci-0.1.0/Arch-Davinci-0.1.0.zip
-          sha256sum $z; unzip -lv $z
-          echo "== verify"
-          export DAVINCIHUB_GITHUB_TOKEN=$GITHUB_TOKEN
-          time dotnet run --project src/DavinciHub.App -c Release -- --verify $z --distro arch-davinci-kde; echo "rc $?"
-          time dotnet run --project src/DavinciHub.App -c Release -- --self-check --online; echo "rc $?"
-          echo "== flash"
-          DAVINCIHUB_TEST_FIRMWARE=$z DAVINCIHUB_TEST_TOOLS=$PWD/platform-tools/linux dotnet test DavinciHub.slnx -c Release -nologo --filter 'FullyQualifiedName~Official_archive' --logger 'console;verbosity=detailed'
-          echo "rc $?"
-          } > flash.txt 2>&1 || true
-          python3 .github/scripts/report.py real-arch flash.txt
-      - if: always()
-        run: |
           set +e
           {
-          sudo apt-get install -qq -y mtools android-sdk-libsparse-utils file >/dev/null 2>&1
-          mkdir -p /tmp/a; unzip -q -o /tmp/Arch-Davinci-0.1.0.zip -d /tmp/a; cd /tmp/a; ls -l; cat SHA256SUMS; sha256sum -c SHA256SUMS; file *
-          export MTOOLS_SKIP_CHECK=1
-          mdir -/ -b -i esp.img ::/
-          for f in loader/loader.conf loader/entries/arch-plasma.conf; do echo "-- $f"; mtype -i esp.img ::/$f; done
-          mcopy -n -i esp.img ::/dtbs/qcom/sm7150-xiaomi-davinci.dtb esp.dtb; sha256sum esp.dtb; strings esp.dtb | grep -iE 'samsung|visionox|panel|s6e' | head
-          curl -sSfL https://github.com/flinchiks6/Arch-Davinci/releases/download/build-inputs-1/kernel-fix.tar.1.gz | tar xz -C /tmp; find /tmp -name '*.dtb' 2>/dev/null | xargs sha256sum
-          mkdir k; for f in $(find /tmp -name 'davinci-fix*.dtb' 2>/dev/null); do echo $f; strings $f | grep -iE 'samsung|visionox|s6e|panel' | head; done
-          rm -rf /tmp/Arch-Davinci-0.1.0.zip esp.img; simg2img rootfs.img r.img; rm rootfs.img; ls -l r.img; dumpe2fs -h r.img 2>/dev/null | grep -iE 'volume name|block count|state'
-          for f in /etc/fstab /etc/sddm.conf.d/10-autologin.conf /usr/local/sbin/grow-rootfs /etc/os-release /etc/hostname /etc/systemd/system/grow-rootfs.service /usr/local/lib/systemd/system/grow-rootfs.service /usr/lib/systemd/system/grow-rootfs.service; do echo "-- $f"; debugfs -R "cat $f" r.img 2>/dev/null; done
-          debugfs -R "ls -p /etc/systemd/system/multi-user.target.wants" r.img 2>/dev/null
-          } > /tmp/image.txt 2>&1
-          cd $GITHUB_WORKSPACE; python3 .github/scripts/report.py image /tmp/image.txt
+          sudo apt-get install -qq -y android-sdk-libsparse-utils >/dev/null 2>&1
+          cd /tmp; curl -sSfL -o a.zip https://github.com/flinchiks6/Arch-Davinci/releases/download/arch-davinci-0.1.0/Arch-Davinci-0.1.0.zip
+          unzip -q a.zip rootfs.img; rm a.zip; simg2img rootfs.img r.img; rm rootfs.img
+          for f in /usr/bin/sshd /usr/lib/systemd/system/sshd.service /usr/lib/systemd/system/NetworkManager.service /etc/ssh /etc/systemd/system/multi-user.target.wants/sshd.service; do echo "== $f"; debugfs -R "stat $f" r.img 2>&1 | grep -E "Type|Fast link|not found" ; done
+          debugfs -R "ls -p /usr/bin" r.img 2>/dev/null | grep -iE "/(sshd|dropbear)"
+          } > /tmp/ssh.txt 2>&1
+          cd $GITHUB_WORKSPACE; python3 .github/scripts/report.py ssh-report /tmp/ssh.txt
