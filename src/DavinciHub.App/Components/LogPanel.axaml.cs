@@ -9,8 +9,14 @@ public sealed partial class LogPanel : UserControl
 {
     private LogViewModel? _model;
     private bool _scrollQueued;
+    private bool _scrolling;
 
-    public LogPanel() => InitializeComponent();
+    public LogPanel()
+    {
+        InitializeComponent();
+        // The list follows new lines on its own; the page around it has to stay where the user left it.
+        AddHandler(RequestBringIntoViewEvent, (_, e) => e.Handled |= _scrolling);
+    }
 
     protected override void OnDataContextChanged(EventArgs e)
     {
@@ -37,7 +43,18 @@ public sealed partial class LogPanel : UserControl
         Dispatcher.UIThread.Post(() =>
         {
             _scrollQueued = false;
-            if (_model is { AutoScroll: true, Lines.Count: > 0 } model) Lines.ScrollIntoView(model.Lines.Count - 1);
+            if (_model is { AutoScroll: true, Lines.Count: > 0 } model) ShowLine(model.Lines.Count - 1);
         }, DispatcherPriority.Background);
+    }
+
+    private void ShowLine(int index)
+    {
+        _scrolling = true;
+        // The first pass places the new line by an estimated height; after a real layout its position is exact.
+        Lines.ScrollIntoView(index);
+        Lines.ItemsPanelRoot?.InvalidateMeasure();
+        Lines.UpdateLayout();
+        Lines.ScrollIntoView(index);
+        _scrolling = false;
     }
 }

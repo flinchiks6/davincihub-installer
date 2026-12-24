@@ -22,7 +22,7 @@
         </StackPanel>
         <Border Grid.Row="1" Classes="rule" />
         <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
-          <ui:StageListView Items="{Binding Stages}" Margin="0,0,12,0" />
+          <ui:StageListView x:Name="List" Items="{Binding Stages}" Margin="0,0,12,0" />
         </ScrollViewer>
       </Grid>
     </Grid>

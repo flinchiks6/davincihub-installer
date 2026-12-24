@@ -145,7 +145,7 @@ public sealed partial class MainViewModel : ObservableObject, IInstallObserver, 
             new StepViewModel(4, Page.Check, () => Loc.T("Проверка", "Check")),
             new StepViewModel(5, Page.Confirm, () => Loc.T("Согласие", "Consent")),
             new StepViewModel(6, Page.Install, () => Loc.T("Установка", "Install")),
-            new StepViewModel(7, Page.Complete, () => Loc.T("Готово", "Done"))
+            new StepViewModel(7, Page.Complete, () => Loc.T("Итог", "Result"))
         ];
         _clock.Tick += (_, _) => Elapsed = Format.Clock(DateTime.UtcNow - _startedAt);
         _currentPage = _pages[Page.Home];

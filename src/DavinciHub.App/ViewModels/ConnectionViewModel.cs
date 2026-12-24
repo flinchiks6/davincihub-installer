@@ -58,6 +58,7 @@ public sealed partial class ConnectionViewModel(PlatformAdapter adapter) : Obser
     {
         true => Loc.T("Разблокирован", "Unlocked"),
         false => Loc.T("Заблокирован", "Locked"),
+        _ when State.Kind == ConnectionKind.Fastboot => Loc.T("Неизвестно", "Unknown"),
         _ => HasPhone ? Loc.T("Виден в Fastboot", "Shown in Fastboot") : Unknown
     };
 
@@ -67,7 +68,8 @@ public sealed partial class ConnectionViewModel(PlatformAdapter adapter) : Obser
         ConnectionKind.Searching => Loc.T("Поиск телефона", "Looking for a phone"),
         ConnectionKind.NotConnected => Loc.T("Ожидает подключения", "Waiting for a phone"),
         ConnectionKind.Fastboot when !IsDavinci => Loc.T("Не поддерживается", "Not supported"),
-        ConnectionKind.Fastboot => Loc.T("Нужна разблокировка", "Unlock required"),
+        ConnectionKind.Fastboot when IsLocked => Loc.T("Нужна разблокировка", "Unlock required"),
+        ConnectionKind.Fastboot => Loc.T("Загрузчик не ответил", "No bootloader answer"),
         ConnectionKind.Android => Loc.T("Нужен Fastboot", "Fastboot required"),
         ConnectionKind.AndroidUnauthorized => Loc.T("Нужно разрешение", "Permission required"),
         ConnectionKind.FastbootNoPermissions => Loc.T("Нет доступа к USB", "No USB access"),
@@ -90,7 +92,7 @@ public sealed partial class ConnectionViewModel(PlatformAdapter adapter) : Obser
     };
 
     /// <summary>One line for the status card: what to do next, or what is connected.</summary>
-    public string Hint => Detail.Length > 0 ? Detail : Title;
+    public string Hint => IsGood ? Loc.T($"Серийный номер {State.Serial}", $"Serial number {State.Serial}") : Detail.Length > 0 ? Detail : Title;
 
     public string Title => State.Kind switch
     {
@@ -110,7 +112,8 @@ public sealed partial class ConnectionViewModel(PlatformAdapter adapter) : Obser
         ConnectionKind.NotConnected => Loc.T("Выключите телефон, зажмите «Громкость вниз» + «Питание» до надписи FASTBOOT и подключите кабель.",
             "Power the phone off, hold Volume Down + Power until FASTBOOT appears, then connect the cable."),
         ConnectionKind.Fastboot when !IsDavinci => Loc.T($"Определено как «{State.Product ?? "неизвестно"}». Программа работает только с davinci.", $"Identified as \"{State.Product ?? "unknown"}\". This application only works with davinci."),
-        ConnectionKind.Fastboot when State.Unlocked != true => Loc.T($"{State.Serial} · загрузчик заблокирован. Разблокируйте его через Mi Unlock.", $"{State.Serial} · the bootloader is locked. Unlock it with Mi Unlock."),
+        ConnectionKind.Fastboot when State.Unlocked is null => Loc.T($"{State.Serial} · телефон не сообщил состояние загрузчика. Подключите кабель заново.", $"{State.Serial} · the phone did not report the bootloader state. Reconnect the cable."),
+        ConnectionKind.Fastboot when State.Unlocked == false => Loc.T($"{State.Serial} · загрузчик заблокирован. Разблокируйте его через Mi Unlock.", $"{State.Serial} · the bootloader is locked. Unlock it with Mi Unlock."),
         ConnectionKind.Fastboot => Loc.T($"{State.Serial} · загрузчик разблокирован", $"{State.Serial} · bootloader unlocked"),
         ConnectionKind.FastbootNoPermissions => adapter.NoPermissionsHint,
         ConnectionKind.MultipleDevices => Loc.T("Оставьте только телефон, на который ставите систему.", "Leave only the phone you are installing to."),

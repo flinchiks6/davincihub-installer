@@ -12,4 +12,7 @@ public sealed partial class StageListView : UserControl
     public StageListView() => InitializeComponent();
 
     public IEnumerable<StageViewModel>? Items { get => GetValue(ItemsProperty); set => SetValue(ItemsProperty, value); }
+
+    /// <summary>Scrolls the list around this control to a stage.</summary>
+    public void Show(StageViewModel stage) => Rows.ContainerFromItem(stage)?.BringIntoView();
 }

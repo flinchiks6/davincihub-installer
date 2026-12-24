@@ -35,13 +35,13 @@
             <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
               <TextBlock Classes="title" Text="{Binding ResultTitle}" />
               <TextBlock Classes="secondary" Classes.error="{Binding IsFailure}" Text="{Binding ResultText}" TextWrapping="Wrap" />
-              <TextBlock Classes="small muted"><Run Text="{Binding SelectedSystem.Name, FallbackValue=''}" /><Run Text=" · " /><Run Text="{Binding ResultDuration}" /></TextBlock>
+              <TextBlock Classes="small muted"><Run Text="{Binding ZipName, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding ResultDuration, Mode=OneWay}" /></TextBlock>
             </StackPanel>
           </Grid>
         </Border>
 
         <c:SplitPanel Breakpoint="720" SideWidth="340">
-          <Border Classes="card">
+          <Border Classes="card" VerticalAlignment="Top">
             <StackPanel Spacing="14">
               <TextBlock Classes="heading" Text="{l:T Ru='Что дальше', En='What to do next'}" />
               <ItemsControl ItemsSource="{Binding NextSteps}">

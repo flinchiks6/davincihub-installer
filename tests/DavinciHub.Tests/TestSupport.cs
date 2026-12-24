@@ -199,6 +199,14 @@ public sealed class FakeFastboot : IProcessRunner
     public async Task<ProcessResult> RunAsync(string fileName, IReadOnlyList<string> arguments, ProcessOptions? options = null, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
+        if (Path.GetFileNameWithoutExtension(fileName) == "adb" && arguments[0] == "-s")
+        {
+            if (arguments[1] != Android) return Result(options, 1, $"error: device '{arguments[1]}' not found");
+            if (arguments[2] == "shell") return Result(options, 0, "davinci");
+            if (arguments[2] != "reboot" || arguments[3] != "bootloader") throw new InvalidOperationException("Unexpected command: " + string.Join(' ', arguments));
+            (Serial, Android) = (Android, null);
+            return Result(options, 0);
+        }
         if (Path.GetFileNameWithoutExtension(fileName) == "adb")
             return arguments[0] == "devices" ? Result(options, 0, Android is null ? ["List of devices attached"] : ["List of devices attached", $"{Android}\tdevice product:davinci model:Mi_9T device:davinci"])
                 : Result(options, 0, "Android Debug Bridge version 1.0.41", "Version 37.0.3-14312041");

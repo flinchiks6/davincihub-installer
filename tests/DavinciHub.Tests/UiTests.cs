@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -232,6 +233,11 @@ public sealed class UiTests : IDisposable
         Assert.Equal("Shown in Fastboot", Model.Connection.Bootloader);
         Assert.Equal("Fastboot required", Model.Connection.Readiness);
         await SnapAsync("android-home");
+
+        await Model.RebootToFastbootCommand.ExecuteAsync(null);
+        await UntilAsync(() => Model.Connection.IsGood);
+        Assert.Equal("Unlocked", Model.Connection.Bootloader);
+        Assert.Empty(_phone.Writes);
     }
 
     [AvaloniaFact]
@@ -375,6 +381,37 @@ public sealed class UiTests : IDisposable
         Assert.All(Model.Systems, s => Assert.True(s.IsAvailable));
     }
 
+    [AvaloniaFact]
+    public async Task Mouse_selects_a_system_and_its_button_opens_the_installation()
+    {
+        _window.Show();
+        await UntilAsync(() => Model.Connection.IsGood && Model.Systems.All(d => d.Lookup is not null));
+        await SnapAsync("mouse-home");
+        Click(_window.GetVisualDescendants().OfType<Sidebar>().Single().GetVisualDescendants().OfType<Button>().First(b => b.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Operating systems")));
+        Assert.Equal(Page.Systems, Model.CurrentPage.Page);
+        await SnapAsync("mouse-systems");
+
+        Button Card() => _window.GetVisualDescendants().OfType<OperatingSystemCard>().Single(c => c.IsEffectivelyVisible && c.DataContext == Model.Systems[1]).FindDescendantOfType<Button>()!;
+        Assert.Same(Model.Systems[0], Model.SelectedSystem);
+        Click(Card(), new Point(60, 100));
+        Assert.Same(Model.Systems[1], Model.SelectedSystem);
+        Assert.Equal(Page.Systems, Model.CurrentPage.Page);
+
+        Model.Systems[0].SelectCommand.Execute(null);
+        Click(Card().GetVisualDescendants().OfType<Button>().Single());
+        Assert.Same(Model.Systems[1], Model.SelectedSystem);
+        Assert.Equal(Page.Version, Model.CurrentPage.Page);
+    }
+
+    private void Click(Control control, Point? at = null)
+    {
+        var point = control.TranslatePoint(at ?? new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), _window)!.Value;
+        _window.MouseMove(point);
+        _window.MouseDown(point, MouseButton.Left);
+        _window.MouseUp(point, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+    }
+
     // ---- Diagnostics ------------------------------------------------------------------------------------------------
 
     [AvaloniaFact]
@@ -401,9 +438,20 @@ public sealed class UiTests : IDisposable
         await UntilAsync(() => Model.CanStart);
         Open(Page.Diagnostics);
         await Model.Diagnostics.RunAllCommand.ExecuteAsync(null);
-        Assert.All(items, i => Assert.True(i.IsPassed, $"{i.Title}: {i.Detail}"));
+        Assert.True(items[4].IsPassed, items[4].Detail);
+        // The archive of the test is sound but is not an official release, which must be said.
+        Assert.True(items[5].IsWarning, items[5].Detail);
+        Assert.Contains("official release", items[5].Detail);
+        Assert.True(items[6].IsPassed);
         Assert.Empty(_phone.Writes);
         await SnapAsync("en-diagnostics");
+
+        // The log follows its last line without moving the page, and its lines do not lie on each other.
+        var log = _window.GetVisualDescendants().OfType<LogPanel>().Single(l => l.IsEffectivelyVisible);
+        Assert.Equal(0, log.FindAncestorOfType<ScrollViewer>()!.Offset.Y);
+        var lines = log.GetVisualDescendants().OfType<ListBoxItem>().Where(i => i.IsVisible).OrderBy(i => i.Bounds.Y).ToArray();
+        Assert.Same(Model.Log.Lines[^1], lines[^1].DataContext);
+        Assert.All(lines.Zip(lines.Skip(1)), p => Assert.True(p.First.Bounds.Bottom <= p.Second.Bounds.Y + 0.5, $"{p.First.Bounds} {p.Second.Bounds}"));
         await Model.Diagnostics.CopyReportCommand.ExecuteAsync(null);
         Assert.Contains("== Tests", _dialogs.Copied);
     }

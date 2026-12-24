@@ -50,7 +50,7 @@
             <StackPanel Spacing="8">
               <c:Icon Classes="accent" Kind="file-text" Size="20" HorizontalAlignment="Left" />
               <TextBlock Classes="strong" Text="{l:T Ru='Всё видно', En='Nothing hidden'}" />
-              <TextBlock Classes="small secondary" TextWrapping="Wrap" Text="{l:T Ru='Каждая команда попадает в журнал. Данные никуда не отправляются.', En='Every command is written to the log. No data is sent anywhere.'}" />
+              <TextBlock Classes="small secondary" TextWrapping="Wrap" Text="{l:T Ru='Каждая команда попадает в журнал. Телеметрии нет, в сеть программа ходит только за релизами.', En='Every command is written to the log. There is no telemetry; the network is used only for releases.'}" />
             </StackPanel>
           </Border>
       </c:FlowGrid>

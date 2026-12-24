@@ -310,6 +310,8 @@
   <Style Selector="ToggleSwitch">
     <Setter Property="OnContent" Value="{x:Null}" />
     <Setter Property="OffContent" Value="{x:Null}" />
+    <!-- The template reserves this gap for a caption. -->
+    <Setter Property="Margin" Value="0,0,-12,0" />
     <Setter Property="MinWidth" Value="0" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>

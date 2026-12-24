@@ -4,7 +4,7 @@
              xmlns:c="using:DavinciHub.App.Controls"
              x:Class="DavinciHub.App.Components.StageListView"
              x:Name="Root">
-  <ItemsControl ItemsSource="{Binding #Root.Items}">
+  <ItemsControl x:Name="Rows" ItemsSource="{Binding #Root.Items}">
     <ItemsControl.ItemsPanel>
       <ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate>
     </ItemsControl.ItemsPanel>

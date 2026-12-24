@@ -41,6 +41,7 @@
       <Setter Property="BorderBrush" Value="{DynamicResource ErrorLineBrush}" />
     </Style>
     <Style Selector="Border.step.current TextBlock"><Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" /></Style>
+    <Style Selector="Border.step.current c|Icon"><Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" /></Style>
     <Style Selector="TextBlock.name"><Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" /></Style>
     <Style Selector="TextBlock.name.current">
       <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
@@ -73,7 +74,7 @@
                   <c:Icon Classes="error" Kind="x" Size="14" IsVisible="{Binding IsFailed}" />
                 </Panel>
               </Border>
-              <Border Grid.Column="2" Classes="line" Classes.done="{Binding IsDone}" IsVisible="{Binding HasNext}" />
+              <Border Grid.Column="2" Classes="line" Classes.done="{Binding IsPassed}" IsVisible="{Binding HasNext}" />
             </Grid>
             <TextBlock Classes="small name" Classes.current="{Binding IsCurrent}" Text="{Binding Title}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
           </StackPanel>

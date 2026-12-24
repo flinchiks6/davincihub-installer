@@ -43,11 +43,11 @@ public sealed partial class StepViewModel(int number, Page page, Func<string> ti
     private bool _isCurrent;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsBeforeDone), nameof(IsNumberVisible))]
+    [NotifyPropertyChangedFor(nameof(IsBeforeDone), nameof(IsPassed), nameof(IsNumberVisible))]
     private bool _isDone;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsBeforeDone), nameof(IsNumberVisible))]
+    [NotifyPropertyChangedFor(nameof(IsBeforeDone), nameof(IsPassed), nameof(IsNumberVisible))]
     private bool _isFailed;
 
     /// <summary>The step can be opened with a click.</summary>
@@ -60,6 +60,9 @@ public sealed partial class StepViewModel(int number, Page page, Func<string> ti
 
     /// <summary>The line on the left belongs to the way already covered.</summary>
     public bool IsBeforeDone => IsCurrent || IsDone || IsFailed;
+
+    /// <summary>The line on the right belongs to it too. A failed step still leads to the result.</summary>
+    public bool IsPassed => IsDone || IsFailed;
     public bool HasPrevious => number > 1;
     public bool HasNext => number < 7;
 }

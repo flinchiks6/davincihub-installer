@@ -27,7 +27,7 @@
               <Border Classes="dot" Classes.success="{Binding IsAvailable}" Classes.warning="{Binding IsLocked}" />
               <TextBlock Classes="small strong" Text="{Binding Availability}" />
             </StackPanel>
-            <TextBlock Classes="small muted" Text="{Binding VersionLine}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="small muted" Text="{Binding VersionLine}" TextWrapping="Wrap" />
           </StackPanel>
           <Button Grid.Column="1" Classes.primary="{Binding IsSelected}" Classes.secondary="{Binding !IsSelected}" VerticalAlignment="Center"
                   Command="{Binding InstallCommand}" Content="{Binding InstallText}" />

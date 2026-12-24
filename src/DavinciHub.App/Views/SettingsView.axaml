@@ -69,6 +69,8 @@
               <StackPanel VerticalAlignment="Center" Spacing="1">
                 <TextBlock Classes="strong" Text="{l:T Ru='Рабочая папка', En='Working directory'}" TextWrapping="Wrap" />
                 <TextBlock Classes="small secondary" Text="{Binding DownloadsPath}" TextWrapping="Wrap" />
+                <TextBlock Classes="small muted" TextWrapping="Wrap"><Run Text="{l:T Ru='Для архивов и временной распаковки образов. ', En='For archives and temporarily extracted images. '}" /><Run Text="{Binding FreeSpace, Mode=OneWay}" /></TextBlock>
+                <TextBlock Classes="small error" Text="{Binding FolderError}" TextWrapping="Wrap" IsVisible="{Binding HasFolderError}" />
               </StackPanel>
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <Button Classes="ghost" Command="{Binding OpenFolderCommand}" Content="{l:T Ru='Открыть', En='Open'}" />
@@ -76,11 +78,6 @@
                 <Button Classes="secondary" Command="{Binding PickFolderCommand}" Content="{l:T Ru='Изменить', En='Change'}" />
               </StackPanel>
             </Grid>
-            <Border Classes="rule" />
-            <StackPanel Margin="0,-6,0,13" Spacing="2">
-              <TextBlock Classes="small muted" TextWrapping="Wrap"><Run Text="{l:T Ru='Сюда скачиваются архивы и временно распаковываются образы. ', En='Archives are downloaded and images are temporarily extracted here. '}" /><Run Text="{Binding FreeSpace, Mode=OneWay}" /></TextBlock>
-              <TextBlock Classes="small error" Text="{Binding FolderError}" TextWrapping="Wrap" IsVisible="{Binding HasFolderError}" />
-            </StackPanel>
             <Border Classes="rule" />
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20" Margin="0,13">
               <StackPanel VerticalAlignment="Center" Spacing="1">
