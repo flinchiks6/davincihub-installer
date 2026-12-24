@@ -167,8 +167,10 @@ GitHub Actions builds and tests the packages on Linux and Windows. A release app
 
 - Automated tests use the real `fastboot`, but an emulated bootloader instead of a phone.
 - GitHub allows 60 anonymous requests per hour. If the limit is exhausted, set a token in `DAVINCIHUB_GITHUB_TOKEN` or select a local ZIP.
-- The application can report a new version only if its releases page is public or the same token is set.
 
 Third-party components and licences: [THIRD-PARTY.md](THIRD-PARTY.md).
+
+> [!NOTE]
+> This is an independent project. It is not affiliated with or endorsed by Xiaomi, Canonical and the authors of Ubuntu, or the authors of Arch Linux. Names and logos belong to their owners.
 
 <div align="center"><sub>Made for Mi 9T</sub></div>
