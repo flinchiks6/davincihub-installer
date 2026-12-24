@@ -1,0 +1,14 @@
+---
+import SystemPage from "../../../components/SystemPage.astro";
+import { systems } from "../../../data/content";
+
+export function getStaticPaths() {
+  return systems.map((system) => ({
+    params: { slug: system.slug },
+    props: { system }
+  }));
+}
+
+const { system } = Astro.props;
+---
+<SystemPage lang="ru" system={system} />

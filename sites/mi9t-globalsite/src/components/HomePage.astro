@@ -1,0 +1,202 @@
+---
+import type { Lang } from "../data/content";
+import { available, home, later, links, ui } from "../data/content";
+import { asset, homeHref, systemHref } from "../lib/paths";
+import Base from "../layouts/Base.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = home[lang];
+const labels = ui[lang];
+const path = homeHref(lang);
+---
+
+<Base title={t.title} description={t.description} lang={lang} path={path}>
+  <div class="wrap">
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="kicker">{t.kicker}</p>
+        <h1>{t.h1} <em>{t.h1em}</em></h1>
+        <p class="lede">{t.lede}</p>
+        <div class="actions">
+          <a class="button" href="#systems">{t.toSystems}</a>
+          <a class="button button-ghost" href="#install">{t.toInstall}</a>
+        </div>
+        <ul class="chip-row">
+          {t.chips.map((chip) => <li>{chip}</li>)}
+        </ul>
+      </div>
+      <figure class="stage">
+        <img src={asset("images/ubuntu-desktop.webp")} alt={t.heroAlt} />
+        <figcaption>{t.heroCaption}</figcaption>
+      </figure>
+    </section>
+
+    <aside class="warning">
+      <strong>{t.warnTitle}</strong>
+      <p>{t.warn}</p>
+    </aside>
+
+    <section class="section" id="systems">
+      <div class="section-head">
+        <p class="kicker">01 — {t.systemsKicker}</p>
+        <h2>{t.systemsTitle}</h2>
+        <p>{t.systemsText}</p>
+      </div>
+      {available.map((system, index) => (
+        <article class:list={["system-article", index === 1 && "flip"]}>
+          <div class="system-copy">
+            <p class:list={["kicker", system.slug === "arch-linux" && "kicker-arch"]}>{system.kind[lang]}</p>
+            <h3>{system.name}</h3>
+            <p class="stamp stamp-available">{labels.status.available} · {system.version}</p>
+            <p class="prose">{system.summary[lang]}</p>
+            {system.password && system.user && (
+              <div class="slip">
+                <div class="slip-row">
+                  <span>{labels.user}</span>
+                  <code>{system.user}</code>
+                </div>
+                <div class="slip-row">
+                  <span>{labels.password}</span>
+                  <code>{system.password}</code>
+                  <button type="button" class="copy" data-copy={system.password} data-copied={labels.copied}>{labels.copy}</button>
+                </div>
+                {system.credentialNote && <p>{system.credentialNote[lang]}</p>}
+              </div>
+            )}
+            {system.user && !system.password && (
+              <p class="note">{labels.user}: <code>{system.user}</code>. {system.credentialNote?.[lang]}</p>
+            )}
+            <div class="link-row">
+              <a class="button" href={systemHref(lang, system.slug)}>{labels.page}</a>
+              <a class="button button-ghost" href={system.repo}>{labels.source}</a>
+            </div>
+          </div>
+          <div class="system-media">
+            {system.illustration && system.cover ? (
+              <figure class="frame">
+                <picture>
+                  <source media="(prefers-color-scheme: light)" srcset={asset(system.cover.light)} />
+                  <img src={asset(system.cover.dark)} alt={system.summary[lang]} />
+                </picture>
+                <figcaption>
+                  {lang === "ru"
+                    ? "Рисунок, не снимок экрана. Снимков Plasma с телефона пока нет."
+                    : "An illustration, not a screenshot. There is no Plasma photo from the phone yet."}
+                </figcaption>
+              </figure>
+            ) : (
+              <ul class="gallery gallery-stack">
+                {system.shots.slice(0, 2).map((shot) => (
+                  <li>
+                    <figure>
+                      <img src={asset(shot.src)} alt={shot.alt[lang]} />
+                    </figure>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section class="section" id="install">
+      <div class="section-head">
+        <p class="kicker">02 — {t.installKicker}</p>
+        <h2>{t.installTitle}</h2>
+        <p>{t.installText}</p>
+      </div>
+      <div class="install-layout">
+        <div>
+          <ol class="steps">
+            {t.steps.map((step, index) => (
+              <li><i>{String(index + 1).padStart(2, "0")}</i><span>{step}</span></li>
+            ))}
+          </ol>
+          <div class="download-row" style="margin-top: 18px">
+            <a class="download-card" href={links.installerWin}>
+              <b>{labels.windows}</b>
+              <small>{t.winNote}</small>
+            </a>
+            <a class="download-card" href={links.installerLinux}>
+              <b>{labels.linux}</b>
+              <small>{t.linuxNote}</small>
+            </a>
+            <a class="download-card" href={links.guide[lang]}>
+              <b>{labels.guide}</b>
+              <small>DavinciHUB Installer 2.0.0</small>
+            </a>
+          </div>
+        </div>
+        <figure class="shot">
+          <picture>
+            <source media="(prefers-color-scheme: light)" srcset={asset(`images/installer-light-${lang}.webp`)} />
+            <img src={asset(`images/installer-dark-${lang}.webp`)} alt={t.installerAlt} loading="lazy" />
+          </picture>
+          <figcaption>{t.installerCaption}</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="device">
+      <div class="device-layout">
+        <div class="section-head">
+          <p class="kicker">03 — {t.deviceKicker}</p>
+          <h2>{t.deviceTitle}</h2>
+          <p>{t.deviceText}</p>
+        </div>
+        <div class="spec-grid">
+          {t.specs.map(([label, value]) => (
+            <div><span>{label}</span><b>{value}</b></div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="status">
+      <div class="section-head">
+        <p class="kicker">04 — {t.matrixKicker}</p>
+        <h2>{t.matrixTitle}</h2>
+        <p>{t.matrixText}</p>
+      </div>
+      <div class="matrix">
+        {available.map((system) => (
+          <article class="matrix-card">
+            <h3>{system.name}</h3>
+            <div class="matrix-head"><span>{labels.feature}</span><span>{labels.state}</span><span>{labels.note}</span></div>
+            {system.issues.map((issue) => (
+              <div class="status-row">
+                <span class="status-name">{issue.name[lang]}</span>
+                <span class={`tone tone-${issue.tone}`}>{labels.tone[issue.tone]}</span>
+                <span class="status-note">{issue.note[lang]}</span>
+              </div>
+            ))}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" id="later">
+      <div class="section-head">
+        <p class="kicker">05 — {t.laterKicker}</p>
+        <h2>{t.laterTitle}</h2>
+        <p>{t.laterText}</p>
+      </div>
+      <ul class="later">
+        {later.map((system) => (
+          <li>
+            <a href={systemHref(lang, system.slug)}>
+              <strong>{system.name}</strong>
+              <span>{labels.status[system.status]}</span>
+              <small>{system.summary[lang]}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>

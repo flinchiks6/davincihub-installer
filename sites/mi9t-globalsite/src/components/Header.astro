@@ -1,0 +1,50 @@
+---
+import type { Lang } from "../data/content";
+import { ui } from "../data/content";
+import { homeHref, switchLang } from "../lib/paths";
+
+interface Props {
+  lang: Lang;
+  path: string;
+}
+
+const { lang, path } = Astro.props;
+const t = ui[lang];
+const home = homeHref(lang);
+const other = switchLang(path, lang);
+---
+
+<a class="skip" href="#content">{t.skip}</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href={home} aria-label="Project Davinci">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <rect x="9" y="6" width="14" height="21" rx="3" stroke="currentColor" stroke-width="1.6"></rect>
+          <path d="M13 6V4.2A1.2 1.2 0 0 1 14.2 3h3.6A1.2 1.2 0 0 1 19 4.2V6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+          <path d="M12.5 14.5h7M12.5 17.5h4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+          <path d="M14.2 22.5h3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+        </svg>
+      </span>
+      <span class="brand-name">Project <b>Davinci</b></span>
+    </a>
+    <nav class="nav-desktop" aria-label={t.systems}>
+      <a href={`${home}#systems`}>{t.systems}</a>
+      <a href={`${home}#install`}>{t.install}</a>
+      <a href={`${home}#device`}>{t.device}</a>
+    </nav>
+    <div class="header-end">
+      <a class="lang-link" href={other} hreflang={lang === "en" ? "ru" : "en"}>{t.otherLang}</a>
+      <a class="github-link" href="https://github.com/flinchiks6/mi9t-globalsite">GitHub</a>
+      <details class="nav-more">
+        <summary>{t.menu}</summary>
+        <div class="nav-panel">
+          <a href={`${home}#systems`}>{t.systems}</a>
+          <a href={`${home}#install`}>{t.install}</a>
+          <a href={`${home}#device`}>{t.device}</a>
+          <a href="https://github.com/flinchiks6/mi9t-globalsite">GitHub</a>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>

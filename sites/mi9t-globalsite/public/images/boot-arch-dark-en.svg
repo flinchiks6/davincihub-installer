@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 236" width="1200" height="236" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans',Inter,Helvetica,Arial,sans-serif" text-anchor="middle">
+  <rect x="2" y="2" width="212" height="112" rx="18" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <text x="108" y="54" font-size="21" font-weight="600" fill="#f0f6fc">Xiaomi bootloader</text>
+  <text x="108" y="83" font-size="16" fill="#9198a1">starts U-Boot</text>
+  <path d="M222 58h16m-7-7 7 7-7 7" fill="none" stroke="#6e7681" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="248" y="2" width="212" height="112" rx="18" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <text x="354" y="54" font-size="21" font-weight="600" fill="#f0f6fc">U-Boot</text>
+  <text x="354" y="83" font-size="16" fill="#9198a1">starts EFI</text>
+  <path d="M468 58h16m-7-7 7 7-7 7" fill="none" stroke="#6e7681" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="494" y="2" width="212" height="112" rx="18" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <text x="600" y="54" font-size="21" font-weight="600" fill="#f0f6fc">systemd-boot</text>
+  <text x="600" y="83" font-size="16" fill="#9198a1">a 3-second menu</text>
+  <path d="M714 58h16m-7-7 7 7-7 7" fill="none" stroke="#6e7681" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="740" y="2" width="212" height="112" rx="18" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <text x="846" y="54" font-size="21" font-weight="600" fill="#f0f6fc">Linux 7.1</text>
+  <text x="846" y="83" font-size="16" fill="#9198a1">kernel and DTB</text>
+  <path d="M960 58h16m-7-7 7 7-7 7" fill="none" stroke="#6e7681" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="986" y="2" width="212" height="112" rx="18" fill="#10222d" stroke="#4cc2f5" stroke-width="2"/>
+  <text x="1092" y="54" font-size="21" font-weight="600" fill="#4cc2f5">Arch Linux ARM</text>
+  <text x="1092" y="83" font-size="16" fill="#9198a1">KDE Plasma</text>
+  <path d="M108 118v22" stroke="#30363d" stroke-width="2" stroke-dasharray="3 5"/>
+  <rect x="2" y="144" width="212" height="76" rx="14" fill="#21262d"/>
+  <text x="108" y="189" font-size="17" fill="#9198a1">never written</text>
+  <path d="M354 118v22" stroke="#4cc2f5" stroke-width="2" stroke-dasharray="3 5"/>
+  <rect x="248" y="144" width="212" height="76" rx="14" fill="#21262d"/>
+  <text x="354" y="177" font-size="16" fill="#9198a1">partition <tspan font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono','JetBrains Mono',monospace" font-size="18" font-weight="600" fill="#4cc2f5">boot</tspan></text>
+  <text x="354" y="203" font-size="16" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono','JetBrains Mono',monospace" fill="#f0f6fc">uboot.img</text>
+  <path d="M723 118v22" stroke="#4cc2f5" stroke-width="2" stroke-dasharray="3 5"/>
+  <rect x="494" y="144" width="458" height="76" rx="14" fill="#21262d"/>
+  <text x="723" y="177" font-size="16" fill="#9198a1">partition <tspan font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono','JetBrains Mono',monospace" font-size="18" font-weight="600" fill="#4cc2f5">cache</tspan></text>
+  <text x="723" y="203" font-size="16" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono','JetBrains Mono',monospace" fill="#f0f6fc">esp.img</text>
+  <path d="M1092 118v22" stroke="#4cc2f5" stroke-width="2" stroke-dasharray="3 5"/>
+  <rect x="986" y="144" width="212" height="76" rx="14" fill="#21262d"/>
+  <text x="1092" y="177" font-size="16" fill="#9198a1">partition <tspan font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono','JetBrains Mono',monospace" font-size="18" font-weight="600" fill="#4cc2f5">userdata</tspan></text>
+  <text x="1092" y="203" font-size="16" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono','JetBrains Mono',monospace" fill="#f0f6fc">rootfs.img</text>
+</svg>

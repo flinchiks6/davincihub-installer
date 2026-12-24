@@ -1,0 +1,14 @@
+---
+import Base from "../layouts/Base.astro";
+import { homeHref } from "../lib/paths";
+---
+<Base title="Page not found — Project Davinci" description="This page is not in the catalogue." lang="en" path={homeHref("en")}>
+  <div class="wrap detail">
+    <h1>Not found.</h1>
+    <p class="lede" style="margin-top: 16px">This page is not in the catalogue.</p>
+    <div class="actions" style="margin-top: 20px">
+      <a class="button" href={homeHref("en")}>Home</a>
+      <a class="button button-ghost" href={homeHref("ru")}>На главную</a>
+    </div>
+  </div>
+</Base>

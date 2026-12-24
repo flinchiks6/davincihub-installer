@@ -28,6 +28,7 @@ The phone boots regular Linux with kernel 7.1 and no Android underneath.
 | **Desktop** | GNOME 46 on Wayland, on-screen keyboard enabled |
 | **Kernel** | `7.1.0-sm7150fix`, close to mainline |
 | **Browser** | Firefox from the Mozilla repository |
+| **User** | `ubuntu`, password `123123123`. The desktop opens on its own |
 | **Archive** | `Ubuntu-Davinci-GNOME-ubuntu-gnome-0.1.0.zip`, 1.34 GiB |
 
 ## What it looks like
@@ -104,6 +105,8 @@ The order comes from the [`flash.py`](https://github.com/SheroAbi/mi9t-mainline-
 
 The first boot takes longer than usual: the system grows to the whole `userdata` partition, creates its SSH keys and prepares the Wi‑Fi calibration. GNOME then opens on its own as the user `ubuntu`.
 
+The password of that user in the published 0.1.0 image is `123123123`. The desktop opens without it, but `sudo` and SSH do not. Change it with `passwd`. The `root` account is locked.
+
 Two things to do after that:
 
 1. **Reboot the phone once more.** The Wi‑Fi calibration takes effect only after the second boot.
@@ -153,7 +156,7 @@ GitHub Actions builds the images. The kernel is built separately, so the image c
 <summary><b>Build your own image</b></summary>
 
 1. Fork the repository with all branches and enable Actions in the fork.
-2. Add the `IMAGE_PASSWORD` secret in Settings → Secrets and variables → Actions. This is the password of the user `ubuntu`, at least 8 characters. Only its hash goes into the image.
+2. Add the `IMAGE_PASSWORD` secret in Settings → Secrets and variables → Actions. This is the password of the user `ubuntu`, at least 8 characters. Only its hash goes into the image. In the published 0.1.0 image that password is `123123123`. Your own build uses whatever you put in the secret.
 3. Run the kernel build: releases are not copied to forks.
 4. Run the image build and enter the tag of the kernel release in `kernel_tag`, for example `davinci-kernel-49646860702`.
 5. Download the artifact from the run page, or publish it with step 3, using the number from the address of that page as `run_id`.

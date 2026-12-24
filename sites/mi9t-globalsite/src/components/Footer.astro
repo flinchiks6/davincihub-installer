@@ -1,0 +1,29 @@
+---
+import type { Lang } from "../data/content";
+import { credit, home, links, ui } from "../data/content";
+import { asset } from "../lib/paths";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <img class="footer-mark" src={asset("mark.svg")} width="64" height="64" alt="" />
+      <p class="independence">{home[lang].independence}</p>
+    </div>
+    <p class="prose" style="margin-top: 16px">{credit[lang]} <a href={links.upstream}>SheroAbi</a> · <a href={links.sm7150}>sm7150-mainline</a></p>
+    <div class="footer-links">
+      <a href={links.installer}>DavinciHUB Installer</a>
+      <a href="https://github.com/flinchiks6/Ubuntu-Davinci">Ubuntu-Davinci</a>
+      <a href="https://github.com/flinchiks6/Arch-Davinci">Arch-Davinci</a>
+      <a href={links.siteRepo}>GitHub</a>
+    </div>
+    <p class="made">{t.made}</p>
+  </div>
+</footer>
