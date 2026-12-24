@@ -1,0 +1,69 @@
+[
+  {
+    "html_url": "https://github.com/flinchiks6/Arch-Davinci/releases/tag/build-inputs-1",
+    "tag_name": "build-inputs-1",
+    "name": "necessary files",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-12-22T22:13:29Z",
+    "assets": [
+      {
+        "url": "https://api.github.com/repos/flinchiks6/Arch-Davinci/releases/assets/924202640",
+        "id": 924202640,
+        "name": "Arch-Davinci-source-bundle.tar.gz",
+        "state": "uploaded",
+        "size": 205937,
+        "digest": "sha256:c78d97d643ced891acf98462799c9a09bdc55ed5494bed991945ce395c6c74eb",
+        "browser_download_url": "https://github.com/flinchiks6/Arch-Davinci/releases/download/build-inputs-1/Arch-Davinci-source-bundle.tar.gz"
+      },
+      {
+        "url": "https://api.github.com/repos/flinchiks6/Arch-Davinci/releases/assets/924202778",
+        "id": 924202778,
+        "name": "kernel-fix.tar.1.gz",
+        "state": "uploaded",
+        "size": 25416809,
+        "digest": "sha256:c322addc5b99ecd1c9bf296eecf57ccf0d716065e7b8dfb4e6e8b738ed38d4ff",
+        "browser_download_url": "https://github.com/flinchiks6/Arch-Davinci/releases/download/build-inputs-1/kernel-fix.tar.1.gz"
+      }
+    ],
+    "body": ""
+  },
+  {
+    "html_url": "https://github.com/flinchiks6/Arch-Davinci/releases/tag/arch-davinci-0.1.0",
+    "tag_name": "arch-davinci-0.1.0",
+    "name": "Arch-Davinci 0.1.0 — Testing",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-12-23T17:36:03Z",
+    "assets": [
+      {
+        "url": "https://api.github.com/repos/flinchiks6/Arch-Davinci/releases/assets/929458206",
+        "id": 929458206,
+        "name": "uboot.img",
+        "state": "uploaded",
+        "size": 614400,
+        "digest": "sha256:55524312be968ca8db8c0a4e276631bf24628764ac8ebd5f4cf7db4fde236cd7",
+        "browser_download_url": "https://github.com/flinchiks6/Arch-Davinci/releases/download/arch-davinci-0.1.0/uboot.img"
+      },
+      {
+        "url": "https://api.github.com/repos/flinchiks6/Arch-Davinci/releases/assets/929458207",
+        "id": 929458207,
+        "name": "SHA256SUMS",
+        "state": "uploaded",
+        "size": 227,
+        "digest": "sha256:b4c2f5599b5505c23140c0d8fc660aee99bd90728318a47ee89581cda75e4e2e",
+        "browser_download_url": "https://github.com/flinchiks6/Arch-Davinci/releases/download/arch-davinci-0.1.0/SHA256SUMS"
+      },
+      {
+        "url": "https://api.github.com/repos/flinchiks6/Arch-Davinci/releases/assets/934288987",
+        "id": 934288987,
+        "name": "Arch-Davinci-0.1.0.zip",
+        "state": "uploaded",
+        "size": 1895693199,
+        "digest": "sha256:49e88a86f6dc35bd6bde2a85de509a0791e43312bed4d7e53791bd722644b57d",
+        "browser_download_url": "https://github.com/flinchiks6/Arch-Davinci/releases/download/arch-davinci-0.1.0/Arch-Davinci-0.1.0.zip"
+      }
+    ],
+    "body": "Arch-Davinci 0.1.0 — experimental testing release for Xiaomi Mi 9T (davinci).\r\n\r\nPhysical-device status:\r\n- Boot confirmed by the project maintainer on a Xiaomi Mi 9T.\r\n- KDE Plasma desktop successfully started.\r\n- Automatic screen rotation is currently not working.\r\n- Other hardware features and long-term stability remain incompletely tested.\r\n\r\nThis build includes a first-boot root filesystem expansion fix for systems where / is reported as /dev/root. The workflow verifies that the fix and its systemd service are present before packaging.\r\n\r\nIMPORTANT:\r\n- This is an experimental test build, not a stable daily-driver release.\r\n- Back up important data before installation.\r\n- DavinciHUB keeps Arch-Davinci flashing disabled pending further installer validation.\r\n- Chromium is not bundled in this release; the image ZIP is already close to the 2 GiB single-asset limit on GitHub.\r\n- Read the README and device-specific limitations before proceeding.\r\n"
+  }
+]

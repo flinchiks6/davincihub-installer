@@ -51,9 +51,11 @@ public sealed class ArchiveTests : IDisposable
         var zip = _box.Zip(f => f.WithSums = false);
         Assert.False((await _box.VerifyAsync(zip, Sandbox.Ubuntu)).IsValid);
 
-        var arch = await _box.VerifyAsync(zip, Sandbox.Arch);
-        Assert.True(arch.IsValid, string.Join('\n', arch.Checks));
-        Assert.Equal(CheckStatus.Warning, Status(arch, "sums"));
+        var archive = Sandbox.Ubuntu.Archive;
+        var lenient = Sandbox.Ubuntu with { Archive = archive with { Checksums = archive.Checksums with { Required = false } } };
+        var report = await _box.VerifyAsync(zip, lenient);
+        Assert.True(report.IsValid, string.Join('\n', report.Checks));
+        Assert.Equal(CheckStatus.Warning, Status(report, "sums"));
     }
 
     [Fact]

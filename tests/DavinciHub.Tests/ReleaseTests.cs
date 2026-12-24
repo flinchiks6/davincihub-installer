@@ -27,10 +27,27 @@ public sealed class ReleaseTests : IDisposable
         Assert.Single(http.Requests);
     }
 
+    /// <summary>The build workflow of Arch-Davinci marks its firmware as a prerelease, so that mark must not hide it.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Arch_firmware_is_chosen_and_the_build_inputs_are_ignored(bool prerelease)
+    {
+        var json = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "arch-releases.json"));
+        if (prerelease) json = json.Replace("\"prerelease\": false", "\"prerelease\": true");
+        var http = new FakeHttp(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) });
+        var release = Assert.Single((await new GitHubReleaseService(new HttpClient(http)).FindAsync(Sandbox.Arch, CancellationToken.None)).Known);
+
+        Assert.Equal(("arch-davinci-0.1.0", "0.1.0"), (release.Tag, release.Version));
+        Assert.Equal(("Arch-Davinci-0.1.0.zip", 1895693199L), (release.Asset.Name, release.Asset.Size));
+        Assert.Equal("49e88a86f6dc35bd6bde2a85de509a0791e43312bed4d7e53791bd722644b57d", release.Asset.Sha256);
+    }
+
     [Fact]
     public async Task Unavailable_repository_is_explained()
     {
-        var lookup = await new GitHubReleaseService(new HttpClient(FakeHttp.GitHub())).FindAsync(Sandbox.Arch, CancellationToken.None);
+        var http = new FakeHttp(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
+        var lookup = await new GitHubReleaseService(new HttpClient(http)).FindAsync(Sandbox.Arch, CancellationToken.None);
         Assert.Equal(ReleaseLookupStatus.RepositoryUnavailable, lookup.Status);
         Assert.Contains("flinchiks6/Arch-Davinci", lookup.Message);
     }

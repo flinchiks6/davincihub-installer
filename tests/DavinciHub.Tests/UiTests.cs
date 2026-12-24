@@ -26,8 +26,8 @@ public sealed class UiTests : IDisposable
     private readonly Sandbox _box = new();
     private readonly FakeFastboot _phone = new();
     private readonly Dialogs _dialogs = new();
-    private readonly AppServices _services;
-    private readonly MainWindow _window;
+    private AppServices _services;
+    private MainWindow _window;
 
     public UiTests()
     {
@@ -147,19 +147,60 @@ public sealed class UiTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task Arch_archive_is_verified_but_cannot_be_flashed()
+    public async Task Arch_is_installed_from_its_archive()
+    {
+        _window.Show();
+        await UntilAsync(() => Model.Distros.All(d => d.Lookup is not null));
+        Assert.Equal("0.1.0", Model.Distros[1].Version);
+        Assert.False(Model.Distros[1].IsLocked);
+
+        // The name of the archive selects the distribution.
+        Model.UseZip(_box.Zip(name: "Arch-Davinci-9.9.9.zip"));
+        await UntilAsync(() => Model.CanStart && !Model.IsCheckingDevice);
+        Assert.Equal("arch-davinci-kde", Model.SelectedDistro!.Profile.Id);
+        Assert.Equal("Passed", Model.ArchiveChecks.Single(c => c.Result.Id == "compatibility").Result.Status.ToString());
+        await SnapAsync("9-arch-verify");
+        Model.NavigateCommand.Execute(Model.Navigation[1]);
+        await SnapAsync("9-arch-distro");
+
+        Model.OpenInstallCommand.Execute(null);
+        Model.RequestInstallCommand.Execute(null);
+        Assert.Empty(_phone.Writes);
+        await SnapAsync("9-arch-confirm");
+        Model.IsRiskAccepted = true;
+        await Model.ConfirmInstallCommand.ExecuteAsync(null);
+        Assert.True(Model.IsSuccess, Model.ResultText);
+        Assert.Equal(["erase dtbo", "flash boot uboot.img", "flash cache esp.img", "flash userdata rootfs.img"], _phone.Writes);
+        await SnapAsync("9-arch-complete");
+    }
+
+    [AvaloniaFact]
+    public async Task Archive_of_another_distribution_gives_a_warning()
     {
         _window.Show();
         Model.SelectCommand.Execute(Model.Distros[1]);
-        Model.UseZip(_box.Zip(name: "arch-davinci-kde.zip"));
-        await UntilAsync(() => Model.DeviceReport is not null && !Model.IsCheckingDevice);
+        Model.UseZip(_box.Zip(name: "renamed.zip"));
+        await UntilAsync(() => Model.ArchiveReport is not null);
         Assert.Equal("arch-davinci-kde", Model.SelectedDistro!.Profile.Id);
+        Assert.True(Model.ArchiveChecks.Single(c => c.Result.Id == "compatibility").IsWarning);
+    }
+
+    [AvaloniaFact]
+    public async Task Locked_distribution_is_verified_but_cannot_be_flashed()
+    {
+        _window.Close();
+        _services.Dispose();
+        _services = _box.Services(_phone, FakeHttp.GitHub(), _box.LockedCatalog());
+        _window = new MainWindow(_services, _dialogs);
+        _window.Show();
+        Model.UseZip(_box.Zip(name: "Arch-Davinci-9.9.9.zip"));
+        await UntilAsync(() => Model.DeviceReport is not null && !Model.IsCheckingDevice);
         Assert.True(Model.IsArchiveValid);
         Assert.True(Model.IsLocked);
         Assert.False(Model.CanStart);
         Assert.False(Model.OpenInstallCommand.CanExecute(null));
         Assert.Null(Model.Plan);
-        await SnapAsync("9-arch");
+        Assert.Empty(_phone.Writes);
     }
 
     [AvaloniaFact]

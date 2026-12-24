@@ -2,6 +2,26 @@
 
 The section of a version becomes the description of its GitHub Release.
 
+## 1.1.0
+
+### Русский
+
+Добавлена установка Arch-Davinci KDE Plasma на Xiaomi Mi 9T (`davinci`).
+
+- Архив Arch-Davinci скачивается, проверяется и записывается так же, как Ubuntu: `dtbo`, `boot`, `cache`, `userdata`.
+- Сборка Arch-Davinci 0.1.0 экспериментальная и рассчитана на телефоны с дисплеем Samsung. Перед установкой прочитайте ограничения на странице системы.
+
+**Какой файл скачать:** `linux-x64.tar.gz` для Linux, `win-x64.zip` для Windows 10 и 11. Рядом лежат контрольные суммы SHA-256.
+
+### English
+
+Arch-Davinci KDE Plasma can now be installed on Xiaomi Mi 9T (`davinci`).
+
+- The Arch-Davinci archive is downloaded, verified and written in the same way as Ubuntu: `dtbo`, `boot`, `cache`, `userdata`.
+- Arch-Davinci 0.1.0 is experimental and built for phones with a Samsung display. Read the limitations on the page of the system before installing.
+
+**Which file to download:** `linux-x64.tar.gz` for Linux, `win-x64.zip` for Windows 10 and 11. SHA-256 checksums are next to them.
+
 ## 1.0.0
 
 ### Русский

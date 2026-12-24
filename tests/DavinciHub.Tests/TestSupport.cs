@@ -39,9 +39,30 @@ public sealed class Sandbox : IDisposable
     public static DistroProfile Ubuntu => Catalog.Profiles.Single(p => p.Id == "ubuntu-davinci-gnome");
     public static DistroProfile Arch => Catalog.Profiles.Single(p => p.Id == "arch-davinci-kde");
 
+    /// <summary>A profile whose steps are not confirmed yet, as a new distribution starts out.</summary>
+    public static DistroProfile Locked => DistroCatalog.Parse(File.ReadAllText(Path.Combine(DistroCatalog.DefaultDirectory, "arch-davinci-kde", "distro.json")), LockedScenario);
+
+    private const string LockedScenario = """
+        { "schema": 1, "status": "locked", "lockReason": { "ru": "Сценарий не подтверждён.", "en": "The scenario is not confirmed." }, "source": null, "steps": [] }
+        """;
+
+    /// <summary>Copies the shipped profiles and locks the Arch one.</summary>
+    public string LockedCatalog()
+    {
+        var target = Path.Combine(Root, "distros");
+        foreach (var file in Directory.GetFiles(DistroCatalog.DefaultDirectory, "*.json", SearchOption.AllDirectories))
+        {
+            var copy = Path.Combine(target, Path.GetRelativePath(DistroCatalog.DefaultDirectory, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+            File.Copy(file, copy);
+        }
+        File.WriteAllText(Path.Combine(target, "arch-davinci-kde", "install.json"), LockedScenario);
+        return target;
+    }
+
     public string Zip(Action<Firmware>? change = null, string name = "Ubuntu-Davinci-GNOME-ubuntu-gnome-9.9.9.zip")
     {
-        var firmware = new Firmware();
+        var firmware = new Firmware(arch: name.StartsWith("Arch", StringComparison.Ordinal));
         change?.Invoke(firmware);
         return firmware.Write(Path.Combine(Root, name));
     }
@@ -58,11 +79,11 @@ public sealed class Sandbox : IDisposable
         return new InstallEngine(fastboot, new DeviceInspector(fastboot), Paths);
     }
 
-    public AppServices Services(IProcessRunner runner, HttpMessageHandler http)
+    public AppServices Services(IProcessRunner runner, HttpMessageHandler http, string? distros = null)
     {
         Directory.CreateDirectory(Paths.Data);
         File.WriteAllText(Paths.SettingsFile, """{"Language":"en"}""");
-        return new AppServices(Paths, DistroCatalog.DefaultDirectory, new HttpClient(http), runner, PlatformAdapter.Current, Tools);
+        return new AppServices(Paths, distros ?? DistroCatalog.DefaultDirectory, new HttpClient(http), runner, PlatformAdapter.Current, Tools);
     }
 
     public void Dispose()
@@ -79,18 +100,19 @@ public sealed class Sandbox : IDisposable
     }
 }
 
-/// <summary>Builds a small ZIP with the same structure as the official release.</summary>
+/// <summary>Builds a small ZIP with the same structure as the official releases.</summary>
 public sealed class Firmware
 {
     public const int BlockSize = 4096;
 
-    public Firmware()
+    public Firmware(bool arch = false)
     {
         Rootfs = RandomNumberGenerator.GetBytes(BlockSize * 700);
+        Encoding.ASCII.GetBytes(arch ? "mi9t-arch-root" : "mi9t-root").CopyTo(Rootfs, 1144);
         Files = new Dictionary<string, byte[]>
         {
             ["uboot.img"] = Image(200_000, "ANDROID!", "xiaomi,davinci"),
-            ["esp.img"] = Esp(),
+            ["esp.img"] = Esp(arch ? "title Arch Linux ARM - Plasma Desktop" : "title Ubuntu"),
             ["rootfs.img"] = Sparse(Rootfs, 100)
         };
     }
@@ -128,11 +150,11 @@ public sealed class Firmware
         return image;
     }
 
-    private static byte[] Esp()
+    private static byte[] Esp(string title)
     {
         var image = Image(600_000, "", "xiaomi,davinci");
         "FAT32   "u8.CopyTo(image.AsSpan(82));
-        "title Ubuntu"u8.CopyTo(image.AsSpan(9000));
+        Encoding.ASCII.GetBytes(title).CopyTo(image, 9000);
         (image[510], image[511]) = (0x55, 0xAA);
         return image;
     }
@@ -246,10 +268,19 @@ public sealed class FakeHttp(Func<HttpRequestMessage, HttpResponseMessage> answe
         return Task.FromResult(answer(request));
     }
 
-    /// <summary>GitHub with the Ubuntu releases as they were published and without access to Arch-Davinci.</summary>
-    public static FakeHttp GitHub() => new(request => request.RequestUri!.AbsolutePath == "/repos/flinchiks6/Ubuntu-Davinci/releases"
-        ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ubuntu-releases.json"))) }
-        : new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("""{"message":"Not Found"}""") });
+    /// <summary>GitHub with the releases of both distributions as they were published.</summary>
+    public static FakeHttp GitHub() => new(request =>
+    {
+        var file = request.RequestUri!.AbsolutePath switch
+        {
+            "/repos/flinchiks6/Ubuntu-Davinci/releases" => "ubuntu-releases.json",
+            "/repos/flinchiks6/Arch-Davinci/releases" => "arch-releases.json",
+            _ => null
+        };
+        return file is null
+            ? new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("""{"message":"Not Found"}""") }
+            : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, file))) };
+    });
 }
 
 public sealed class Observer : IInstallObserver
